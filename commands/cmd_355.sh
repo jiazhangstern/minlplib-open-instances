@@ -1,0 +1,9 @@
+# recorded: bayes2_20, bayes2_30
+cd .; .venv/bin/python - <<'E' 2>&1 | grep -v ^first
+from ledger import *
+H='Reduced exactly to 10 prior counts x and the curves v_i=o_i/E_i; own branch and bound (byb.py, byc.py, byd.py) using sum_k x_k g_k = sum E_i - sum o_i and |x_k g_k| <= limit; the bound at every node is recomputed from the LP multipliers with all rounding errors added, and interval steps are widened, so no solver tolerance enters. %d nodes, limit = best*(1-1e-5). Checked: coefficients exactly as printed in the library file; control with the limit 1e-6 above the best value stays open around the best point; %s random boxes with a feasible point, none lost; a rational point that satisfies every row exactly has value %s. The instance is ill conditioned: relaxing its constraints by 1e-8 moves the optimum by more than 1e-4 relative, so solvers with ordinary tolerances may report lower values.'
+for n,d,k,b,v in (('bayes2_20',0.00032608488,664,'23,207','0.000326088144522'),('bayes2_30',0.0001075144,677,'22,256','0.000107515463647')):
+    r=rec(n,d,'rigorous',H%(k,b,v)); print({k:r[k] for k in ('name','new_dual','best_primal','relgap','closed','cls')},'flag','tolerance_gap' in r)
+s=open('mksum.py').read(); i=s.index("'Not counted as closed: bayes2_20"); j=s.index("The listed closing bounds of ghg_3veh"); s=s[:i]+"'bayes2_20 and bayes2_30 were taken off the closed list on 24 December, because the earlier proof depended on solver tolerances, and closed again the same day by a rounding-safe proof of the exact model. Both are ill conditioned: relaxing the constraints by 1e-8 moves the optimum by more than 1e-4. "+s[j:]; open('mksum.py','w').write(s)
+E
+for s in labels merge_b mksum report audit; do .venv/bin/python -W ignore $s.py > runs/rebuild_$s.log 2>&1 || echo "FAILED $s"; done; tail -1 runs/rebuild_mksum.log | cut -c1-260; tail -2 runs/w2/wfz_a.log | cut -c1-200

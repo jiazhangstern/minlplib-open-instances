@@ -1,0 +1,17 @@
+{
+ "name": "ngone",
+ "sense": "min",
+ "live_bound": -0.60654366,
+ "live_solver": "GUROBI",
+ "live_primal": -0.06839392,
+ "best_primal": -0.06839392,
+ "new_dual": -0.0683951136,
+ "cls": "rigorous",
+ "how": "Continuum relaxation. Every row |p|^2+|q|^2-p.q<=1/4 is jointly convex in (p,q), so it holds for all pairs of points of the convex hull of the vertices; the region is y-monotone with last vertex (0,Y), so the objective is at least -(1/4) times the integral of r(theta)^2 over [0,pi/2]. With averages of r^2 over 160 angle cells and Y^2 as variables, the products r r' are cut by the arithmetic-geometric mean, the height rule r sin(theta)<=Y is averaged exactly, and one linear program gives the bound; its multipliers were re-evaluated in interval arithmetic.",
+ "checks": "structure (100 points, all 4,950 pair rows, 98 order rows, objective arcs) decoded from the .nl and asserted; certificate evaluated with 100-bit intervals; every cut checked on the listed point and on several thousand random feasible polygons with three seeds, largest violation 4e-15; coarser grid (80 cells) gives -0.0683952",
+ "infeasible": false,
+ "bound_improved": true,
+ "relgap": 1.7451843672720745e-05,
+ "closed": true,
+ "notes": "Closed with the listed point (objective -0.0683939176009 re-evaluated, violation 1.3e-15). The bound is for any number of vertices. The page describes a polygon of diameter 1, but the rows are 4|p|^2+4|q|^2-4p.q<=1, not |p-q|^2<=1; see the list of suspect models. No earlier proof found, based on one web search and the instance page."
+}

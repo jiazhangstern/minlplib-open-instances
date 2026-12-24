@@ -1,0 +1,43 @@
+COMMAND python work/mpc.py mpbp_15 7200 7257 np sh par:propagating/obbt/freq=-1 par:separating/rlt/freq=-1 th=0.001 dl=4.5e-5 fix=T:32:33,S:0:13,D:0:9 v
+RUN python 3.12.14, pyscipopt 6.3.0, SCIP 10.0, numpy 2.5.5, Darwin arm64
+RUN random seed shift 7257, time limit 7200.0 s, options ['np', 'sh', 'par:propagating/obbt/freq=-1', 'par:separating/rlt/freq=-1', 'th=0.001', 'dl=4.5e-5', 'fix=T:32:33,S:0:13,D:0:9', 'v'], one thread
+RUN tolerances numerics/feastol=1e-06, numerics/dualfeastol=1e-07, numerics/epsilon=1e-09, numerics/sumepsilon=1e-06, limits/gap=0, limits/absgap=0
+RUN changed parameters display/freq=200, heuristics/adaptivediving/freq=-1, heuristics/alns/freq=-1, heuristics/clique/freq=-1, heuristics/completesol/freq=-1, heuristics/conflictdiving/freq=-1, heuristics/crossover/freq=-1, heuristics/distributiondiving/freq=-1, heuristics/farkasdiving/freq=-1, heuristics/feaspump/freq=-1, heuristics/fracdiving/freq=-1, heuristics/gins/freq=-1, heuristics/guideddiving/freq=-1, heuristics/indicator/freq=-1, heuristics/indicatordiving/freq=-1, heuristics/intshifting/freq=-1, heuristics/linesearchdiving/freq=-1, heuristics/locks/freq=-1, heuristics/lpface/freq=-1, heuristics/mpec/freq=-1, heuristics/multistart/freq=-1, heuristics/nlpdiving/freq=-1, heuristics/objpscostdiving/freq=-1, heuristics/ofins/freq=-1, heuristics/oneopt/freq=-1, heuristics/padm/freq=-1, heuristics/pscostdiving/freq=-1, heuristics/randrounding/freq=-1, heuristics/rens/freq=-1, heuristics/reoptsols/freq=-1, heuristics/rins/freq=-1, heuristics/rootsoldiving/freq=-1, heuristics/rounding/freq=-1, heuristics/shiftandpropagate/freq=-1, heuristics/shifting/freq=-1, heuristics/simplerounding/freq=-1, heuristics/subnlp/freq=-1, heuristics/trivial/freq=-1, heuristics/trivialnegation/freq=-1, heuristics/trysol/freq=-1, heuristics/undercover/freq=-1, heuristics/vbounds/freq=-1, heuristics/veclendiving/freq=-1, heuristics/zirounding/freq=-1, limits/dual=5334.088823196, limits/time=7200.0, propagating/obbt/freq=-1, randomization/randomseedshift=7257, separating/rlt/freq=-1
+presolving:
+(round 1, fast)       175 del vars, 386 del conss, 0 add conss, 413 chg bounds, 192 chg sides, 192 chg coeffs, 0 upgd conss, 234 impls, 540 clqs, 0 implints
+(round 2, exhaustive) 175 del vars, 495 del conss, 0 add conss, 413 chg bounds, 192 chg sides, 228 chg coeffs, 0 upgd conss, 234 impls, 540 clqs, 0 implints
+(round 3, fast)       265 del vars, 585 del conss, 0 add conss, 413 chg bounds, 192 chg sides, 228 chg coeffs, 0 upgd conss, 234 impls, 541 clqs, 0 implints
+(round 4, exhaustive) 265 del vars, 629 del conss, 0 add conss, 413 chg bounds, 192 chg sides, 228 chg coeffs, 0 upgd conss, 234 impls, 541 clqs, 0 implints
+(round 5, exhaustive) 265 del vars, 630 del conss, 0 add conss, 413 chg bounds, 193 chg sides, 228 chg coeffs, 1868 upgd conss, 234 impls, 541 clqs, 0 implints
+(round 6, exhaustive) 265 del vars, 650 del conss, 0 add conss, 413 chg bounds, 213 chg sides, 228 chg coeffs, 1868 upgd conss, 1230 impls, 541 clqs, 0 implints
+   (0.5s) probing cycle finished: starting next cycle
+(round 7, exhaustive) 265 del vars, 650 del conss, 0 add conss, 658 chg bounds, 213 chg sides, 228 chg coeffs, 1868 upgd conss, 19062 impls, 1621 clqs, 0 implints
+(round 8, exhaustive) 265 del vars, 671 del conss, 0 add conss, 658 chg bounds, 234 chg sides, 228 chg coeffs, 1868 upgd conss, 19062 impls, 1621 clqs, 0 implints
+(round 9, exhaustive) 281 del vars, 671 del conss, 0 add conss, 658 chg bounds, 234 chg sides, 228 chg coeffs, 1868 upgd conss, 19062 impls, 1621 clqs, 0 implints
+   (0.7s) probing: 51/565 (9.0%) - 0 fixings, 0 aggregations, 18912 implications, 245 bound changes
+   (0.7s) probing aborted: 50/50 successive totally useless probings
+   (0.7s) symmetry computation started: requiring (bin +, int +, cont +), (fixed: bin -, int -, cont -)
+   (0.7s) no symmetry present (symcode time: 0.00)
+presolving (10 rounds: 10 fast, 8 medium, 8 exhaustive):
+ 281 deleted vars, 671 deleted constraints, 0 added constraints, 658 tightened bounds, 0 added holes, 234 changed sides, 228 changed coefficients
+ 19062 implications, 1621 cliques, 0 implied integral variables (0 bin, 0 int, 0 cont)
+presolved problem has 2401 variables (565 bin, 0 int, 1836 cont) and 5810 constraints
+    996 constraints of type <varbound>
+      2 constraints of type <knapsack>
+    541 constraints of type <setppc>
+   1782 constraints of type <linear>
+    329 constraints of type <logicor>
+   2160 constraints of type <nonlinear>
+Presolving Time: 0.66
+
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+  0.9s|     1 |     0 |  3231 |     - |    53M |   0 |5641 |5810 |6890 |   0 |  0 |   0 |   0 | 5.333582e+03 | 5.333582e+03*|   0.00%| unknown
+  0.9s|     1 |     0 |  3231 |     - |    53M |   0 |5641 |5810 |6890 |   0 |  0 |   0 |   0 | 5.333582e+03 | 5.333582e+03*|   0.00%| unknown
+
+SCIP Status        : problem is solved [infeasible] (objective limit reached)
+Solving Time (sec) : 0.92
+Solving Nodes      : 1
+Primal Bound       : +5.33358210756000e+03 (objective limit, 0 solutions)
+Dual Bound         : -1.00000000000000e+20
+Gap                : 0.00 %
+RESULT mpbp_15 infeasible bound -100000000000000000000.0000 best known 5333.8488 root -100000000000000000000.0000 nodes 1 vars 2665 1s ['np', 'sh', 'par:propagating/obbt/freq=-1', 'par:separating/rlt/freq=-1', 'th=0.001', 'dl=4.5e-5', 'fix=T:32:33,S:0:13,D:0:9', 'v']

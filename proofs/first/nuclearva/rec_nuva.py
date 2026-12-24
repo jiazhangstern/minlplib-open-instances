@@ -1,0 +1,9 @@
+"""closes nuclearva from two complete enumerations of the patterns the model allows; refuses unless both logs are complete and give the recorded point"""
+import re; from ledger import *; from show import *
+n='nuclearva'; k=1.0143095795
+for f,t in (('nuc3/tie1_va.log',1.0141),('nuc3/tie2_va.log',1.0140)):
+    s=open(f).read(); m=re.search(r'ENUM nuclearva target ([\d.]+) tasks 220 patterns 79833600 unconverged 0 ',s); assert m and abs(float(m[1])-t)<1e-9 and t<k
+    b=max(float(v) for v in re.findall(r'^  (?:allowed )?k ([\d.]+) cap -',s,re.M)); assert abs(b-k)<5e-10,(f,b)
+P=read(n); x=solx(P,{l.split()[0]:float(l.split()[1]) for l in open('nuc3/nuclearva.sol') if len(l.split())==2}); assert violation(P,x)<1e-12 and abs(-objective(P,x)-k)<1e-9
+r=rec(n,-(k+1.2e-7),'numeric','complete enumeration of the 79,833,600 reload patterns that the model allows (half-weight nodes in the fixed pairs (1,7) and (11,14)); for a fixed pattern the powers and k follow from a fixed-point iteration, run until k plus a multiple of the last change is below the target, or to 1e-13. Two complete runs with different targets, orders and inner iterations, 0 patterns unconverged; both give the stored point as the best pattern within the power limit. Condition, tested on 20,000 random patterns with 6 starts each but not proved: every pattern has exactly one equilibrium cycle in the whole region where the reactivities stay positive (needed also for patterns whose computed cycle violates the power limit or stays below the target). The enumeration and this condition were described before in SECQUOIA/agent-swarm-research, note nuclear-global, 23 September 2026, which reports no completed run. The bound with which LINDO closes the instance in the library (-1.01423116) is invalid by 7.7e-5',x=x)
+print({q:r[q] for q in('new_dual','best_primal','viol','relgap','closed')})

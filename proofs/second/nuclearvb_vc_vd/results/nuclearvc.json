@@ -1,0 +1,20 @@
+{
+ "name": "nuclearvc",
+ "sense": "min",
+ "live_bound": -3336.795246,
+ "live_solver": "GUROBI",
+ "live_primal": -1.00484715,
+ "my_primal": -1.004847152504564,
+ "my_primal_violation": 4.440892098500626e-16,
+ "primal_improved": true,
+ "best_primal": -1.004847152504564,
+ "new_dual": -1.0048472,
+ "cls": "numeric",
+ "how": "complete enumeration of the reload patterns (3 trajectories x 4 ages, trajectories interchangeable): 239,500,800 patterns with every pairing of the half-weight nodes, which include the 79,833,600 patterns that the model allows; for a fixed pattern the powers and k follow from a fixed-point iteration, which is run until k plus a multiple of the last change is below the target, or to 1e-13",
+ "checks": "two complete runs: target 1.0047 with factor 20, and target 1.0048 with factor 200, another order and another inner iteration; 0 unconverged; both give the listed point as the best pattern (it is within the power cap)",
+ "infeasible": false,
+ "bound_improved": true,
+ "relgap": 4.726632892392993e-08,
+ "closed": true,
+ "notes": "CONDITIONAL: assumes that every pattern, also one whose computed cycle breaks the power cap, has exactly one equilibrium cycle in the whole region where the reactivities stay positive. This was tested (20,000 random patterns per instance, 6 starts each, no second equilibrium found) but not proved; the test cannot see an equilibrium that repels the iteration. A public note of 23 September 2026 (SECQUOIA/agent-swarm-research, minlp-notes/research-20260922/nuclear-global/assessment.md) proposes the same enumeration. The discard rule (k + factor x last change < target) is a floating-point convergence test, not interval arithmetic."
+}

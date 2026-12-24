@@ -1,0 +1,11 @@
+command: python work/junkproof.py
+python 3.12.14 numpy 2.5.5 scipy 1.18.1 mpmath 1.4.1 Darwin arm64
+quaternion rows 80000
+steps 20000 rows per step {4} quaternion entries per step {4}
+all steps skew-symmetric; |coefficients| {'1/200'}
+chain length 20000 start [('x60002', '1'), ('x60009', '0'), ('x60010', '0'), ('x60011', '0')] end [('x200001', '43047/100000'), ('x200002', '35053/50000'), ('x200004', '923/10000'), ('x200006', '28049/50000')]
+|q_start|^2 = 1   |q_end|^2 = 10000073949/10000000000 = 1.0000073949  end > start: True  excess 7.3949e-06
+skew => prev.prev = new.new + |Omega new|^2 >= new.new, so the end norm cannot exceed the start norm: INFEASIBLE
+any point must violate some row by at least 9.243607910769391e-11
+check of the identity on a listed point, step norms non-increasing up to its residuals: 1.034461712421451e-05 2.097018052341059e-09
+exit code 0, 12 s

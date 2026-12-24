@@ -1,0 +1,24 @@
+COMMAND python work/mps.py mpbp_19 14400 101 v
+mpbp_19 S 2 B 10 D 2 T 5 arcs 225 distinct qualities 4 active cuts {12: 0, 13: 1}
+  warm start 1203.22194774386 accepted True
+RUN python 3.12.14, pyscipopt 6.3.0, SCIP 10.0, numpy 2.5.5, Darwin arm64
+RUN random seed shift 101, time limit 14400.0 s, options ['v'], one thread
+RUN tolerances numerics/feastol=1e-06, numerics/dualfeastol=1e-07, numerics/epsilon=1e-09, numerics/sumepsilon=1e-06, limits/gap=0, limits/absgap=0
+RUN changed parameters display/freq=2000, display/verblevel=3, limits/time=14400.0, randomization/randomseedshift=101
+presolving (10 rounds: 10 fast, 4 medium, 4 exhaustive):
+ 335 deleted vars, 583 deleted constraints, 0 added constraints, 336 tightened bounds, 0 added holes, 0 changed sides, 0 changed coefficients
+ 4332 implications, 415 cliques, 0 implied integral variables (0 bin, 0 int, 0 cont)
+presolved problem has 765 variables (185 bin, 0 int, 580 cont) and 1352 constraints
+
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+ 13.5s|     1 |     2 |146596 |     - |    31M |   0 |1290 |1347 |1265 | 388 | 61 |  41 |  55 | 1.270469e+03 | 1.203222e+03 |   5.59%| unknown
+NLP solver in subNLP heuristic for problem <model> returned with bad termination status 9. This was the 1st successive time.
+
+SCIP Status        : problem is solved [optimal solution found]
+Solving Time (sec) : 17.15
+Solving Nodes      : 439
+Primal Bound       : +1.20322194774386e+03 (1 solutions)
+Dual Bound         : +1.20322194774386e+03
+Gap                : 0.00 %
+RESULT mpbp_19 optimal bound 1203.221947743859 primal 1203.221947743859 nodes 439 17s ['v']
+   POINT mpbp_19 1203.2219477438584 viol 1.4e-14 lp 

@@ -1,0 +1,108 @@
+COMMAND python work/mpc.py mpbp_48 7200 7032 np sh par:propagating/obbt/freq=-1 par:separating/rlt/freq=-1 th=1e-3 dl=4.5e-5 fix=T:25:25,S:9:9,D:7:99 v
+RUN python 3.12.14, pyscipopt 6.3.0, SCIP 10.0, numpy 2.5.5, Darwin arm64
+RUN random seed shift 7032, time limit 7200.0 s, options ['np', 'sh', 'par:propagating/obbt/freq=-1', 'par:separating/rlt/freq=-1', 'th=1e-3', 'dl=4.5e-5', 'fix=T:25:25,S:9:9,D:7:99', 'v'], one thread
+RUN tolerances numerics/feastol=1e-06, numerics/dualfeastol=1e-07, numerics/epsilon=1e-09, numerics/sumepsilon=1e-06, limits/gap=0, limits/absgap=0
+RUN changed parameters display/freq=200, heuristics/adaptivediving/freq=-1, heuristics/alns/freq=-1, heuristics/clique/freq=-1, heuristics/completesol/freq=-1, heuristics/conflictdiving/freq=-1, heuristics/crossover/freq=-1, heuristics/distributiondiving/freq=-1, heuristics/farkasdiving/freq=-1, heuristics/feaspump/freq=-1, heuristics/fracdiving/freq=-1, heuristics/gins/freq=-1, heuristics/guideddiving/freq=-1, heuristics/indicator/freq=-1, heuristics/indicatordiving/freq=-1, heuristics/intshifting/freq=-1, heuristics/linesearchdiving/freq=-1, heuristics/locks/freq=-1, heuristics/lpface/freq=-1, heuristics/mpec/freq=-1, heuristics/multistart/freq=-1, heuristics/nlpdiving/freq=-1, heuristics/objpscostdiving/freq=-1, heuristics/ofins/freq=-1, heuristics/oneopt/freq=-1, heuristics/padm/freq=-1, heuristics/pscostdiving/freq=-1, heuristics/randrounding/freq=-1, heuristics/rens/freq=-1, heuristics/reoptsols/freq=-1, heuristics/rins/freq=-1, heuristics/rootsoldiving/freq=-1, heuristics/rounding/freq=-1, heuristics/shiftandpropagate/freq=-1, heuristics/shifting/freq=-1, heuristics/simplerounding/freq=-1, heuristics/subnlp/freq=-1, heuristics/trivial/freq=-1, heuristics/trivialnegation/freq=-1, heuristics/trysol/freq=-1, heuristics/undercover/freq=-1, heuristics/vbounds/freq=-1, heuristics/veclendiving/freq=-1, heuristics/zirounding/freq=-1, limits/dual=5176.062312323, limits/time=7200.0, propagating/obbt/freq=-1, randomization/randomseedshift=7032, separating/rlt/freq=-1
+presolving:
+(round 1, fast)       209 del vars, 582 del conss, 0 add conss, 124 chg bounds, 120 chg sides, 120 chg coeffs, 0 upgd conss, 460 impls, 900 clqs, 0 implints
+(round 2, exhaustive) 209 del vars, 654 del conss, 0 add conss, 124 chg bounds, 122 chg sides, 120 chg coeffs, 0 upgd conss, 460 impls, 900 clqs, 0 implints
+(round 3, fast)       269 del vars, 714 del conss, 0 add conss, 124 chg bounds, 122 chg sides, 120 chg coeffs, 0 upgd conss, 460 impls, 900 clqs, 0 implints
+(round 4, exhaustive) 269 del vars, 714 del conss, 0 add conss, 124 chg bounds, 122 chg sides, 120 chg coeffs, 2893 upgd conss, 460 impls, 900 clqs, 0 implints
+(round 5, exhaustive) 269 del vars, 742 del conss, 0 add conss, 124 chg bounds, 150 chg sides, 120 chg coeffs, 2893 upgd conss, 2020 impls, 900 clqs, 0 implints
+   (0.6s) probing cycle finished: starting next cycle
+(round 6, exhaustive) 269 del vars, 742 del conss, 0 add conss, 324 chg bounds, 150 chg sides, 120 chg coeffs, 2893 upgd conss, 20482 impls, 3900 clqs, 0 implints
+(round 7, exhaustive) 275 del vars, 742 del conss, 0 add conss, 324 chg bounds, 150 chg sides, 120 chg coeffs, 2893 upgd conss, 20482 impls, 3900 clqs, 0 implints
+   (0.6s) probing: 51/810 (6.3%) - 0 fixings, 0 aggregations, 21462 implications, 200 bound changes
+   (0.6s) probing aborted: 50/50 successive totally useless probings
+   (0.6s) symmetry computation started: requiring (bin +, int +, cont +), (fixed: bin -, int -, cont -)
+   (0.7s) no symmetry present (symcode time: 0.01)
+presolving (8 rounds: 8 fast, 6 medium, 6 exhaustive):
+ 275 deleted vars, 742 deleted constraints, 0 added constraints, 324 tightened bounds, 0 added holes, 150 changed sides, 120 changed coefficients
+ 20482 implications, 3900 cliques, 0 implied integral variables (0 bin, 0 int, 0 cont)
+presolved problem has 2582 variables (810 bin, 0 int, 1772 cont) and 5971 constraints
+   1560 constraints of type <varbound>
+      1 constraints of type <knapsack>
+    900 constraints of type <setppc>
+   1458 constraints of type <linear>
+    432 constraints of type <logicor>
+   1620 constraints of type <nonlinear>
+Presolving Time: 0.65
+
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+  1.0s|     1 |     0 |  3694 |     - |    51M |   0 |5012 |5971 |6781 |   0 |  0 |   0 |   0 | 5.310152e+03 | 5.175571e+03*|   2.60%| unknown
+  1.5s|     1 |     0 |  4690 |     - |    60M |   0 |5012 |5971 |6889 | 108 |  1 |   0 |   0 | 5.309742e+03 | 5.175571e+03*|   2.59%| unknown
+  2.5s|     1 |     0 |  5715 |     - |    61M |   0 |5012 |5971 |6978 | 197 |  2 |   0 |   0 | 5.308627e+03 | 5.175571e+03*|   2.57%| unknown
+  3.4s|     1 |     0 |  6506 |     - |    64M |   0 |5012 |5971 |7037 | 256 |  3 |   0 |   0 | 5.306883e+03 | 5.175571e+03*|   2.54%| unknown
+  4.4s|     1 |     0 |  7405 |     - |    66M |   0 |5012 |5971 |7090 | 309 |  4 |   0 |   0 | 5.302466e+03 | 5.175571e+03*|   2.45%| unknown
+  5.3s|     1 |     0 |  8455 |     - |    67M |   0 |5012 |5971 |7129 | 348 |  5 |   0 |   0 | 5.299844e+03 | 5.175571e+03*|   2.40%| unknown
+  6.1s|     1 |     0 |  9758 |     - |    68M |   0 |5012 |5971 |7176 | 395 |  6 |   0 |   0 | 5.294001e+03 | 5.175571e+03*|   2.29%| unknown
+  6.9s|     1 |     0 | 10785 |     - |    69M |   0 |5012 |5971 |7226 | 445 |  7 |   0 |   0 | 5.292086e+03 | 5.175571e+03*|   2.25%| unknown
+  8.0s|     1 |     0 | 11669 |     - |    70M |   0 |5012 |5971 |7275 | 494 |  8 |   0 |   0 | 5.290376e+03 | 5.175571e+03*|   2.22%| unknown
+  9.3s|     1 |     0 | 12378 |     - |    72M |   0 |5012 |5971 |7320 | 539 |  9 |   0 |   0 | 5.288191e+03 | 5.175571e+03*|   2.18%| unknown
+ 10.6s|     1 |     0 | 13164 |     - |    73M |   0 |5012 |5971 |7366 | 585 | 10 |   0 |   0 | 5.286632e+03 | 5.175571e+03*|   2.15%| unknown
+ 11.1s|     1 |     0 | 13662 |     - |    73M |   0 |5012 |5971 |5325 | 618 | 11 |   0 |   0 | 5.286145e+03 | 5.175571e+03*|   2.14%| unknown
+ 12.0s|     1 |     0 | 14567 |     - |    74M |   0 |5012 |5971 |5354 | 647 | 12 |   0 |   0 | 5.284445e+03 | 5.175571e+03*|   2.10%| unknown
+ 13.0s|     1 |     0 | 15408 |     - |    74M |   0 |5012 |5971 |5409 | 702 | 13 |   0 |   0 | 5.283573e+03 | 5.175571e+03*|   2.09%| unknown
+ 13.9s|     1 |     0 | 16648 |     - |    75M |   0 |5012 |5971 |5454 | 747 | 14 |   0 |   0 | 5.282541e+03 | 5.175571e+03*|   2.07%| unknown
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+ 14.5s|     1 |     0 | 17201 |     - |    76M |   0 |5012 |5971 |5491 | 784 | 15 |   0 |   0 | 5.282374e+03 | 5.175571e+03*|   2.06%| unknown
+ 15.6s|     1 |     0 | 17836 |     - |    77M |   0 |5012 |5971 |5527 | 820 | 16 |   0 |   0 | 5.281975e+03 | 5.175571e+03*|   2.06%| unknown
+ 16.5s|     1 |     0 | 18049 |     - |    77M |   0 |5012 |5971 |5295 | 853 | 17 |   0 |   0 | 5.281931e+03 | 5.175571e+03*|   2.06%| unknown
+ 16.9s|     1 |     0 | 18594 |     - |    78M |   0 |5012 |5971 |5319 | 877 | 18 |   0 |   0 | 5.281634e+03 | 5.175571e+03*|   2.05%| unknown
+ 17.5s|     1 |     0 | 18878 |     - |    78M |   0 |5012 |5971 |5343 | 901 | 19 |   0 |   0 | 5.281512e+03 | 5.175571e+03*|   2.05%| unknown
+ 18.5s|     1 |     0 | 19363 |     - |    79M |   0 |5012 |5971 |5372 | 930 | 20 |   0 |   0 | 5.281044e+03 | 5.175571e+03*|   2.04%| unknown
+ 18.9s|     1 |     0 | 20272 |     - |    79M |   0 |5012 |5971 |5392 | 950 | 21 |   0 |   0 | 5.280868e+03 | 5.175571e+03*|   2.03%| unknown
+ 19.7s|     1 |     0 | 21044 |     - |    79M |   0 |5012 |5971 |5417 | 975 | 22 |   0 |   0 | 5.280643e+03 | 5.175571e+03*|   2.03%| unknown
+ 20.8s|     1 |     0 | 21881 |     - |    79M |   0 |5012 |5971 |5267 |1016 | 23 |   0 |   0 | 5.280463e+03 | 5.175571e+03*|   2.03%| unknown
+ 21.0s|     1 |     0 | 22167 |     - |    79M |   0 |5012 |5971 |5285 |1034 | 24 |   0 |   0 | 5.280411e+03 | 5.175571e+03*|   2.03%| unknown
+ 23.7s|     1 |     0 | 22167 |     - |    79M |   0 |5012 |5971 |5285 |1034 | 24 |   0 |  13 | 5.277306e+03 | 5.175571e+03*|   1.97%| unknown
+ 24.5s|     1 |     0 | 23088 |     - |    79M |   0 |5012 |5971 |5303 |1052 | 25 |   0 |  13 | 5.277306e+03 | 5.175571e+03*|   1.97%| unknown
+ 24.6s|     1 |     0 | 23425 |     - |    79M |   0 |5012 |5971 |5317 |1066 | 26 |   0 |  13 | 5.277306e+03 | 5.175571e+03*|   1.97%| unknown
+ 29.1s|     1 |     0 | 23425 |     - |    79M |   0 |5012 |5971 |5317 |1066 | 26 |   0 |  32 | 5.276452e+03 | 5.175571e+03*|   1.95%| unknown
+ 29.7s|     1 |     0 | 23877 |     - |    79M |   0 |5012 |5971 |5333 |1082 | 27 |   0 |  32 | 5.276452e+03 | 5.175571e+03*|   1.95%| unknown
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+ 29.7s|     1 |     0 | 23985 |     - |    79M |   0 |5012 |5971 |5345 |1094 | 28 |   0 |  32 | 5.276452e+03 | 5.175571e+03*|   1.95%| unknown
+ 29.9s|     1 |     0 | 23985 |     - |    80M |   0 |5012 |5971 |5345 |1094 | 28 |   0 |  33 | 5.276452e+03 | 5.175571e+03*|   1.95%| unknown
+ 30.5s|     1 |     0 | 24848 |     - |    80M |   0 |5012 |5971 |5220 |1113 | 29 |   0 |  33 | 5.276452e+03 | 5.175571e+03*|   1.95%| unknown
+ 30.5s|     1 |     0 | 24932 |     - |    80M |   0 |5012 |5971 |5228 |1121 | 30 |   0 |  33 | 5.276452e+03 | 5.175571e+03*|   1.95%| unknown
+ 31.6s|     1 |     0 | 24932 |     - |    80M |   0 |5012 |5971 |5228 |1121 | 30 |   0 |  38 | 5.276345e+03 | 5.175571e+03*|   1.95%| unknown
+ 32.3s|     1 |     0 | 25442 |     - |    80M |   0 |5012 |5971 |5255 |1148 | 31 |   0 |  38 | 5.276345e+03 | 5.175571e+03*|   1.95%| unknown
+ 32.5s|     1 |     0 | 26251 |     - |    80M |   0 |5012 |5971 |5270 |1163 | 32 |   0 |  38 | 5.276345e+03 | 5.175571e+03*|   1.95%| unknown
+ 39.5s|     1 |     0 | 26251 |     - |    80M |   0 |5012 |5971 |5270 |1163 | 32 |   0 |  71 | 5.276345e+03 | 5.175571e+03*|   1.95%| unknown
+ 40.6s|     1 |     0 | 27841 |     - |    80M |   0 |5012 |5971 |5291 |1184 | 33 |   0 |  71 | 5.276345e+03 | 5.175571e+03*|   1.95%| unknown
+ 40.6s|     1 |     0 | 28027 |     - |    80M |   0 |5012 |5971 |5299 |1192 | 34 |   0 |  71 | 5.276345e+03 | 5.175571e+03*|   1.95%| unknown
+ 43.2s|     1 |     0 | 28027 |     - |    80M |   0 |5012 |5971 |5299 |1192 | 34 |   0 |  86 | 5.276345e+03 | 5.175571e+03*|   1.95%| unknown
+ 43.5s|     1 |     0 | 28904 |     - |    80M |   0 |5012 |5971 |5175 |1201 | 35 |   0 |  86 | 5.276345e+03 | 5.175571e+03*|   1.95%| unknown
+ 43.5s|     1 |     0 | 28975 |     - |    80M |   0 |5012 |5971 |5187 |1213 | 36 |   0 |  86 | 5.276345e+03 | 5.175571e+03*|   1.95%| unknown
+ 46.5s|     1 |     0 | 28975 |     - |    81M |   0 |5012 |5971 |5187 |1213 | 36 |   0 | 108 | 5.276345e+03 | 5.175571e+03*|   1.95%| unknown
+ 47.3s|     1 |     0 | 29483 |     - |    81M |   0 |5012 |5971 |5222 |1248 | 37 |   0 | 108 | 5.276345e+03 | 5.175571e+03*|   1.95%| unknown
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+ 47.4s|     1 |     0 | 29684 |     - |    81M |   0 |5012 |5971 |5235 |1261 | 38 |   0 | 108 | 5.276345e+03 | 5.175571e+03*|   1.95%| unknown
+ 48.4s|     1 |     0 | 29684 |     - |    81M |   0 |5012 |5971 |5235 |1261 | 38 |   0 | 116 | 5.276345e+03 | 5.175571e+03*|   1.95%| unknown
+ 48.8s|     1 |     0 | 30015 |     - |    81M |   0 |5012 |5971 |5253 |1279 | 39 |   0 | 116 | 5.276345e+03 | 5.175571e+03*|   1.95%| unknown
+ 48.8s|     1 |     0 | 30146 |     - |    81M |   0 |5012 |5971 |5262 |1288 | 40 |   0 | 116 | 5.276345e+03 | 5.175571e+03*|   1.95%| unknown
+ 49.1s|     1 |     0 | 30146 |     - |    82M |   0 |5012 |5971 |5262 |1288 | 40 |   0 | 118 | 5.276345e+03 | 5.175571e+03*|   1.95%| unknown
+ 49.5s|     1 |     0 | 30774 |     - |    82M |   0 |5012 |5971 |5197 |1299 | 41 |   0 | 118 | 5.276343e+03 | 5.175571e+03*|   1.95%| unknown
+ 49.5s|     1 |     0 | 30846 |     - |    82M |   0 |5012 |5971 |5204 |1306 | 42 |   0 | 118 | 5.276332e+03 | 5.175571e+03*|   1.95%| unknown
+ 50.7s|     1 |     0 | 30846 |     - |    82M |   0 |5012 |5971 |5204 |1306 | 42 |   0 | 127 | 5.276294e+03 | 5.175571e+03*|   1.95%| unknown
+ 51.0s|     1 |     0 | 31099 |     - |    82M |   0 |5012 |5971 |5213 |1315 | 43 |   0 | 127 | 5.276288e+03 | 5.175571e+03*|   1.95%| unknown
+ 51.0s|     1 |     0 | 31227 |     - |    82M |   0 |5012 |5971 |5216 |1318 | 44 |   0 | 127 | 5.276276e+03 | 5.175571e+03*|   1.95%| unknown
+ 51.2s|     1 |     0 | 31227 |     - |    82M |   0 |5012 |5971 |5216 |1318 | 44 |   0 | 128 | 5.276265e+03 | 5.175571e+03*|   1.95%| unknown
+ 51.3s|     1 |     0 | 31263 |     - |    82M |   0 |5012 |5971 |5223 |1325 | 45 |   0 | 128 | 5.276265e+03 | 5.175571e+03*|   1.95%| unknown
+ 51.3s|     1 |     0 | 31293 |     - |    82M |   0 |5012 |5971 |5225 |1327 | 46 |   0 | 128 | 5.276265e+03 | 5.175571e+03*|   1.95%| unknown
+ 51.7s|     1 |     0 | 31293 |     - |    82M |   0 |5012 |5971 |5225 |1327 | 46 |   0 | 131 | 5.276258e+03 | 5.175571e+03*|   1.95%| unknown
+ 51.8s|     1 |     0 | 31383 |     - |    82M |   0 |5012 |5971 |5122 |1330 | 47 |   0 | 131 | 5.276258e+03 | 5.175571e+03*|   1.95%| unknown
+ time | node  | left  |LP iter|LP it/n|mem/heur|mdpt |vars |cons |rows |cuts |sepa|confs|strbr|  dualbound   | primalbound  |  gap   | compl. 
+ 55.0s|     1 |     0 | 31383 |     - |    82M |   0 |5012 |5971 |5122 |1330 | 48 |   0 | 157 | 5.276258e+03 | 5.175571e+03*|   1.95%| unknown
+ 55.9s|     1 |     0 | 31383 |     - |    82M |   0 |5012 |5971 |5122 |1330 | 49 |   0 | 164 | 5.276258e+03 | 5.175571e+03*|   1.95%| unknown
+ 56.5s|     1 |     2 | 31383 |     - |    82M |   0 |5012 |5971 |5122 |1330 | 50 |   0 | 168 | 5.276258e+03 | 5.175571e+03*|   1.95%| unknown
+  164s|   200 |    57 |239928 |1048.0 |   106M |  19 |5012 |5971 |5187 |4205 |  3 |   0 |1193 | 5.258872e+03 | 5.175571e+03*|   1.61%|  32.57%
+  224s|   400 |    59 |421632 | 978.1 |   131M |  19 |5012 |5977 |5221 |7102 |  0 |   6 |1927 | 5.225411e+03 | 5.175571e+03*|   0.96%|  56.06%
+
+SCIP Status        : problem is solved [infeasible] (objective limit reached)
+Solving Time (sec) : 253.33
+Solving Nodes      : 557
+Primal Bound       : +5.17557060853000e+03 (objective limit, 0 solutions)
+Dual Bound         : -1.00000000000000e+20
+Gap                : 0.00 %
+RESULT mpbp_48 infeasible bound -100000000000000000000.0000 best known 5175.8294 root 5276.2580 nodes 557 vars 2851 254s ['np', 'sh', 'par:propagating/obbt/freq=-1', 'par:separating/rlt/freq=-1', 'th=1e-3', 'dl=4.5e-5', 'fix=T:25:25,S:9:9,D:7:99', 'v']

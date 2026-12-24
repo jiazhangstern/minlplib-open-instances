@@ -1,0 +1,15 @@
+{
+ "name": "quantum",
+ "sense": "min",
+ "live_bound": null,
+ "live_primal": 0.80490293,
+ "best_primal": null,
+ "new_dual": null,
+ "cls": "theorem",
+ "infeasible": false,
+ "unbounded": true,
+ "closed": true,
+ "how": "The model has no minimum. The first term contains Gamma(2-0.5/x3), which has a pole at x3=0.25, inside the bounds [0.001,10]. For x3 slightly below 0.25 the argument is slightly below 0, so this Gamma value tends to minus infinity, while x2 can be held at 10 and all other terms stay bounded; hence the objective tends to minus infinity.",
+ "checks": "evaluated with 60 digits at x2=10: x3=0.25-1e-2, 1e-4, 1e-8, 1e-12 give -5.2e3, -3.9e5, -3.9e9, -3.9e13; the double just below 0.25 gives -1.4e18",
+ "notes": "On the regular branch x3>0.25 the listed value 0.804902929 is the global minimum up to 1e-5 relative: branch and bound in 1/x3 with 2,501 intervals (30-digit arithmetic, label numeric), box bounds tested on 3,000 random cases. The model probably needs the bound x3>0.25. Two web searches found no remark on the pole. arXiv 2409.19794v2 (Section 6.2.1) reports a dual bound equivalent to 0.765 for this instance and states no restriction of the domain; the feasible point x2=10, x3=0.24 has objective -5157.7, so that bound cannot hold for the model as stored in the library."
+}

@@ -1,0 +1,2 @@
+#include "anncum_gen.h"
+int main(){ I*v=malloc((NV+1)*sizeof(I)); double a[5],b[5]; while(scanf("%lf %lf %lf %lf %lf %lf %lf %lf %lf %lf",a,a+1,a+2,a+3,a+4,b,b+1,b+2,b+3,b+4)==10){ for(int i=0;i<=NV;i++) v[i].l=-1e300,v[i].h=1e300; int s=eval(a,b,v); printf("%d",s); if(s==1) for(int i=0;i<=NV;i++) printf(" %.17g %.17g",v[i].l,v[i].h); printf("\n"); } return 0; }
