@@ -1,10 +1,10 @@
 # Agentic Global Optimization: Global Optimality Certificates and Improved Bounds for Nonconvex Instances of MINLPLib
 
-**This is an ongoing project that experiments with the capabilities of AI for global optimization.** The results listed here are those obtained so far. A progress report is in preparation. This repository will be updated automatically as new results are obtained; changes are listed in [CHANGELOG.md](CHANGELOG.md).
+**This is an ongoing project that experiments with the capabilities of AI for global optimization.** The report is a progress report on the results obtained so far. This repository will be updated automatically as new results are obtained; changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
-Programs, certificates, logs and solutions for 522 nonconvex instances of [MINLPLib](https://www.minlplib.org) that the library's instance table does not mark as solved to a relative gap of 1e-4.
+Report, programs, certificates, logs and solutions for 522 nonconvex instances of [MINLPLib](https://www.minlplib.org) that the library's instance table does not mark as solved to a relative gap of 1e-4.
 
-**All results in one table:** [results/instances.csv](results/instances.csv).
+**Report:** [report/report.pdf](report/report.pdf). **All results in one table:** [results/instances.csv](results/instances.csv).
 
 ## Results, 24 December 2026
 
@@ -72,6 +72,7 @@ If a repeat fails, the instance is taken off the closed list and the change is r
 
 | folder | contents |
 |---|---|
+| `report/` | the report (PDF and LaTeX) |
 | `results/instances.csv` | one row per instance with a recorded result (423; seven attempted instances left none: `crudeoil_li03`, `crudeoil_li21`, `gabriel10`, `glider100`, `glider200`, `pooling_epa3`, `super3t`; for `cesam2log`, `ex5_3_3`, `wastewater14m2`, `waterund17` and `waterund18` only default SCIP was run, which is not counted as an attempt): library bounds, our bounds, evidence, literature status, method, and where to find its programs, command, logs and solution. Status `open` means not closed in this work: 30 of the 109 open rows are closed in the library, and where `our_dual` is a bound taken from the library, column `method` says so |
 | `solutions/points/` | solutions in MINLPLib `.sol` format, for every closed instance that has one, and for open instances where a better point was found (still missing: `dosemin3d`, `waternd_fosspoly1`, `waternd_modena`), and the library's point for `waterund01` |
 | `solutions/check_points.py` | evaluates the solutions in the original models with CasADi, independently of our own code |
@@ -118,8 +119,8 @@ To find the evidence for one instance, look up its row in `results/instances.csv
 
 ## How this was made
 
-The models were analysed, the programs written and run, and the texts drafted by AI agents (Claude, by Anthropic, used through Claude Code), directed by Jiawei Zhang.
+The models were analysed, the programs written and run, and the report drafted by AI agents (Claude, by Anthropic, used through Claude Code), directed by Jiawei Zhang. The report discusses what this does and does not show.
 
 ## License
 
-Code: MIT (`LICENSE`). Tables, solutions, certificates and logs: CC BY 4.0 (`LICENSE-DATA.md`). MINLPLib is licensed under CC BY 4.0; its model files are not included and are fetched by `get_data.py`.
+Code: MIT (`LICENSE`). Report, tables, solutions, certificates and logs: CC BY 4.0 (`LICENSE-DATA.md`). MINLPLib is licensed under CC BY 4.0; its model files are not included and are fetched by `get_data.py`.

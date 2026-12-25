@@ -1,6 +1,6 @@
-# License of the data
+# License of the data and the report
 
-The result tables (`results/`), the solution files (`solutions/`), the certificates and the logs (`logs/`, `proofs/`) are released under the Creative Commons Attribution 4.0 International license (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+The report (`report/`), the result tables (`results/`), the solution files (`solutions/`), the certificates and the logs (`logs/`, `proofs/`) are released under the Creative Commons Attribution 4.0 International license (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
 
 Copyright (c) 2026 Jiawei Zhang.
 

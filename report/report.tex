@@ -1,0 +1,317 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,longtable,pdflscape,url}
+\usepackage{float}\usepackage[hidelinks]{hyperref}
+\setlength{\belowcaptionskip}{6pt}\setlength{\LTcapwidth}{\textwidth}
+\input{date}\input{numbers}
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\newcommand{\inst}[1]{\texttt{\small #1}}
+\title{Agentic Global Optimization:\\ Global Optimality Certificates and Improved Bounds\\ for Nonconvex Instances of MINLPLib}
+\author{Jiawei Zhang\\ \small NYU Stern School of Business}
+\date{Technical report. Results as of \resultsdate}
+\newcommand{\repourl}{https://github.com/jiazhangstern/minlplib-open-instances}
+\begin{document}\maketitle
+\begin{abstract}
+We study 522 nonconvex instances of MINLPLib that the library's instance table does not mark as solved to a relative gap of $10^{-4}$. For \nNewAll{} of them we know of no earlier proof of optimality, either on the live library pages (22 December 2026) or in the literature, which we searched instance by instance. We attempted \nNewTried{} of these \nNewAll{} open instances. We closed \nNewClosed{}, which means that a solution is proved optimal within a relative gap of $10^{-4}$, or that the instance is proved infeasible or unbounded. For another \nImprBest{} we improved the best solution or dual bound known to us. We also closed \nLibClosed{} instances that were already closed in the library and \nLitS{} that had been solved only in the literature, which gives \nClosed{} closed instances in total. The dual bounds were obtained with problem-specific reformulations, convex relaxations, decomposition, enumeration and spatial branch and bound, together with open-source solvers. The certificates differ in strength, and most dual bounds rely on floating-point arithmetic. We classify every bound accordingly and list the results per instance. The work was carried out by AI agents, and we discuss what the results do and do not show about the capability of such agents in global optimization.
+\end{abstract}
+
+\section{Introduction}
+MINLPLib \cite{bussieck} is a standard collection of mixed-integer and continuous nonlinear programs. For each instance it lists feasible points and the dual bounds reported by several global solvers. Many nonconvex instances have remained without a proof of global optimality for years.
+
+This report documents an effort to close such instances. The work was carried out by AI agents (Claude Code) under brief human direction. SCIP was run on the original models first, but almost all of the progress came from analysing the individual model: identifying separable blocks, implied convexity, a small set of variables that determines the others, or an equivalent combinatorial problem, and then computing a dual bound for the reduced problem.
+
+Table~\ref{tab:summary} summarises the outcome by the status of the instances before this work. The library column refers to the live MINLPLib pages of 22 December 2026 and includes reported infeasibility. It also includes \nLitL{} instances whose own page shows no closing bound, but which the library closes in an equivalent formulation under another name. The literature column contains instances that are not closed in the library but solved in a publication, thesis or public solver log known to us.
+\begin{table}[H]\centering\footnotesize
+\caption{The 522 instances by their status before this work. Each instance is counted once.}\label{tab:summary}
+\begin{tabular}{lrrrr}\toprule
+ & Not closed & Closed in & Closed in the & \\
+ & before & the library & literature only & Total\\\midrule
+Test set & \nNewAll & \nLibAll & \nLitAll & 522\\
+Not attempted & \nOpenSkip & \nNoRec & 0 & \nSkipAll\\
+Attempted & \nNewTried & \nLibTried & \nLitAll & \nTried\\
+\quad \textbf{Closed in this work} & \textbf{\nNewClosed}$^{*}$ & \textbf{\nLibClosed} & \textbf{\nLitS} & \textbf{\nClosed}\\
+\quad Still open here, best known bound or solution improved & \nImprBest & -- & 0 & \nImprBest\\
+\quad Still open here, improved only over the library page & \nImprPage & -- & \nLitPage & \nImprPageAll\\
+\quad No improvement, or closure not reproduced & \nNoImpr & \nFailConf & 0 & \nNoGainAll\\\bottomrule
+\multicolumn{5}{l}{$^{*}$No earlier proof found: \nLitN; closely related problem solved: \nLitR; earlier claim that could not be checked: \nLitU.}\\
+\end{tabular}\end{table}
+
+Recent work addresses the same collection. Gusev and Bernal Neira (October 2026) \cite{gusev} give certificates in exact or outward-rounded arithmetic for 31 instances and an audit of listed dual bounds; in a second paper (December 2026) \cite{gusevbench} they report solver runs that close four more. Alviz-Meza (December 2026) \cite{alviz} closes the \inst{waterno2} family and further instances to gaps below $10^{-6}$. Ovalle et al.\ (February 2026) \cite{ovalle} solve nine of the multiperiod blending instances \inst{mpbp} that we closed, and one that we did not. Huang et al.\ (October 2026) \cite{epi} certify the lower bound of \inst{waterund36}. Gu et al.\ (September 2026) \cite{gu} report improved primal solutions for MINLPLib instances, without dual bounds. Since these results are not yet reflected on the library pages, we keep the comparison with the library (Section~\ref{sec:lib}) separate from the comparison with the literature (Section~\ref{sec:lit}).
+
+\section{Test set and conventions}\label{sec:conv}
+\paragraph{Test set.} We selected all instances of the MINLPLib instance table that are not marked convex and whose relative gap between the columns \texttt{primalbound} and \texttt{dualbound} exceeds $10^{-4}$. For this selection the gap was taken as zero if the two values differ by at most $10^{-6}$, and as infinite if one of them is missing or zero or if their signs differ; otherwise it is $|p-d|/\min\{|p|,|d|\}$. This gives 522 instances, of which \nDisc{} have discrete variables.
+
+\paragraph{Library baseline.} The \texttt{dualbound} column is a conservative value: it corresponds to the third-best bound among the solvers, in line with the library's rule that three solvers must agree. We therefore use a stronger baseline, the \emph{best} dual bound of any solver and the best feasible point on the instance page, as retrieved on 22 December 2026. By this measure \nOne{} of the 522 instances had already been closed by at least one listed solver or contributor: \nOneA{} by exactly one, \nOneB{} by two or more. Table~\ref{tab:solvers} names them. This number excludes four instances whose listed closing bound is invalid: \inst{ghg\_3veh} and \inst{nuclear14}, as proved in \cite{gusev}, and \inst{nuclearve} and \inst{nuclearvf}, where the bound listed for LINDO is contradicted by better feasible points published in the repository of \cite{gusev}. We evaluated these two points in the library models with 50 digits; the violation is below $10^{-23}$.
+
+\paragraph{Gap and closed instances.} In the rest of the report, for a primal bound $p$ and a dual bound $d$ the relative gap is $|p-d|/\min\{|p|,|d|\}$, and $|p-d|$ if the denominator is zero. An instance is called \emph{closed} if this gap is at most $10^{-4}$, or if the model is proved infeasible or unbounded. One instance is an exception in the baseline: the page of \inst{junkturn} lists a bound of 0 and a point of value $1.03\cdot10^{-5}$, which meets this definition, but we count it as not closed before, because the model is infeasible (Section~\ref{sec:audit}). This tolerance is the usual default of global solvers, but it is weaker than the tolerance of $10^{-6}$ applied by MINLPLib. The gap of each instance is given in the appendix. Two closed instances, \inst{bayes2\_20} and \inst{bayes2\_30}, are ill conditioned: their optimal values are below $10^{-3}$, and relaxing the constraints by $10^{-8}$ changes them by more than $10^{-4}$ in relative terms. Our proofs refer to the exact model and use no solver tolerance, but a solver with ordinary tolerances may report lower values.
+
+\paragraph{Feasibility.} Primal bounds found in this work were evaluated in the original model in double precision. The maximum absolute violation of constraints, bounds and integrality is below $10^{-6}$ for all of them and below $10^{-7}$ for all closed instances. Listed points were taken from the library. In a few cases (e.g.\ \inst{camshape400}, \inst{camshape800}) the listed point is slightly better than our dual bound because it uses the feasibility tolerance. For these two instances we report the values of our own strictly feasible points. The pages print at most eight decimals; where the instance table holds the same value with more digits, we use that value.
+
+\subsection{Evidence classes for dual bounds}\label{sec:evidence}
+Each dual bound is assigned to one class.
+\begin{description}\setlength{\itemsep}{0pt}
+\item[E, exact.] A combinatorial computation in integer or rational arithmetic, or a mathematical argument, including published theorems applied to the instance.
+\item[V, validated.] A numerical computation in which rounding errors are accounted for, by interval arithmetic with outward rounding, rational evaluation of dual multipliers, or high-precision evaluation.
+\item[F, floating-point.] A computation in double precision, for example a branch and bound with our own code, or the dual value of a relaxation recomputed from the multipliers. This class includes relaxations solved by an LP or MILP solver. Rounding errors are not bounded rigorously.
+\item[S, solver-dependent.] The bound relies on a solver's result within its tolerances. The solver is SCIP~10, except for \inst{chp\_shorttermplan1b} and \inst{waterful2} (HiGHS), \inst{heatexch\_gen1} to \inst{heatexch\_gen3} (HiGHS, confirmed with SCIP) and \inst{pooling\_sppa0stp} (bound listed for ANTIGONE on an equivalent formulation). Among the open instances the exceptions are \inst{space960} (HiGHS) and the pooling instances marked $^{d}$ in Table~\ref{tab:open} (bound listed for another solver on an equivalent formulation).
+\end{description}
+Only classes E and V are intended as proofs in the strict sense.
+
+\subsection{Literature status}
+All \nBeyond{} closed instances without a closing bound on their own library page, and all instances that we improved or left open, were searched individually on 23 December 2026. The search covered journal articles and their supporting information, preprints, theses, public solver logs (in particular the benchmarks of H.~Mittelmann), the related collection QPLIB, archived versions of the MINLPLib pages, and other models in MINLPLib that describe the same problem. Each closed instance has one of five labels:
+\begin{description}\setlength{\itemsep}{0pt}
+\item[S, solved.] A publication or a public solver log reports a solution with a gap of at most $10^{-4}$ or a proof.
+\item[L, solved in the library in another formulation.] The library page of an equivalent model shows a closing bound.
+\item[R, closely related problem solved.] For example, the same network with slightly different data, or a gap just above $10^{-4}$.
+\item[U, unclear.] An earlier claim exists, but without a bound that we could check.
+\item[N, no earlier proof found.]
+\end{description}
+For open instances we recorded whether a better value has been published (Table~\ref{tab:open}). The sources and links for each instance are part of the accompanying data.
+
+\section{Solution approaches}
+The method used for each instance is listed in Table~\ref{tab:beyond}. The main groups are as follows.
+
+\paragraph{Conic relaxations.} For optimal power flow and transmission switching instances we use second-order cone and chordal semidefinite relaxations, strengthened by bound tightening and valid inequalities from voltage and angle limits. Switching decisions are handled by branch and bound. Dual values are recomputed from the multipliers and hold for any multipliers, in the spirit of \cite{jansson}. Infeasibility is shown by dual infeasibility certificates of the relaxations. The single-row facility layout instances with 60 to 80 departments use a semidefinite relaxation with cutting planes and a validated dual bound.
+
+\paragraph{Reduced-space branch and bound.} In several models a few variables determine all others through the equations, for example the inputs of a trained neural network or the fit parameters in parameter estimation. We branch only on these variables and bound the objective with interval arithmetic, first- and second-order Taylor forms, or Lagrangian relaxations.
+
+\paragraph{Decomposition and dynamic programming.} Chimera spin-glass instances are split into overlapping strips by Lagrangian decomposition, and each strip is solved exactly by dynamic programming. The \inst{sporttournament}, \inst{sonet} and smaller \inst{faclay} instances are solved by dynamic programming over subsets or layers. The \inst{gasprod} instances are solved by scenario decomposition with a master MILP. The \inst{waterno2} instances are rewritten with a change of variables that telescopes the products of flow and level, a technique also used in \cite{alviz}, and then bounded by an adaptively refined MILP relaxation.
+
+\paragraph{Range tightening for water networks.} For \inst{waterund27} and \inst{waterund36} the water in every flow is traced back to its sources, and the contaminants to the units that added them, which gives a tighter linear relaxation. Under the condition that the objective value is below the listed value by a relative margin of $10^{-6}$, linear programs shrink the variable ranges step by step until a contradiction is reached, without branching. All 1247 and 979 steps were replayed in exact rational arithmetic from the LP multipliers. For \inst{waterund28} the same method needs branching, and the condition is weaker: the objective value is below the listed value by a relative margin of $9.9\cdot10^{-5}$. The search has 431 pieces, of which 216 are not divided further, and each of these ends in a contradiction. Its 2264 steps were replayed in the same way, together with a check that the pieces cover the whole range. For all three instances the relaxation and the starting ranges are derived from the double-precision model data, and we keep these bounds in class F.
+
+\paragraph{Implied convexity and duality.} Some models are convex after a substitution, or have a convex Lagrangian at the optimal multipliers, so that a Karush--Kuhn--Tucker point yields a global bound. For discretised optimal control problems we construct dual solutions of the discrete problem.
+
+\paragraph{Reformulation and MILP or MINLP solvers.} The multiperiod blending instances \inst{mpbp} are rewritten with flows disaggregated by source, as in \cite{lotero}, which makes the quality constraints linear in the disaggregated flows. Together with constraints that remove equivalent schedules, SCIP solves fourteen of them. A control run showed that SCIP can wrongly declare a part of this model infeasible (Section~\ref{sec:lim}). All fourteen were therefore solved again with the nonlinear equations and quality limits widened by $10^{-3}$ or $10^{-4}$. This is a relaxation, so its bounds remain valid for the original model, and all fourteen stay within the gap of $10^{-4}$. The bounds of this second computation are the ones reported. The largest cases are \inst{mpbp\_15} with 434 parts and \inst{mpbp\_36} with 341. Other instances reduce to MILPs over enumerated patterns or piecewise-linear relaxations. For the water network \inst{waterful2} the flow of one source is split into 27 ranges, and on each a linear mixed-integer relaxation has no design below 933.0404; the listed design costs 933.1244.
+
+\paragraph{Enumeration and known theorems.} Autocorrelation and assignment-type instances are solved by complete search with bounds. For point packing, spherical codes, polygons of maximal area and maximal determinants, the bound follows from theorems, among them \cite{peikert,foster,reinhardt,fejestoth,delaat}.
+
+\subsection{How this differs from running a global solver}\label{sec:solver}
+A global solver such as BARON, Gurobi or SCIP receives the algebraic model and applies one general algorithm: factorable or quadratic relaxations, bound tightening, cutting planes and spatial branch and bound on the original variables. For the instances considered here, this algorithm has mostly been tried already. The library lists bounds from several commercial and open-source solvers, and for the \nRemAll{} newly closed instances with a finite optimum and a listed dual bound, the best listed bound was still at a median distance of \nRemMed\% from the optimum; the distance exceeded 10\% for \nRemBig{} of them.
+
+As a reference we ran SCIP~10 with default settings on the original models, once per instance and with a time limit of 90 seconds. It was run on \nScipRun{} of the \nBeyond{} newly closed instances and closed \nScipClosed. This short run is only a rough reference and not a fair test of what a solver can reach with hours of computation.
+
+Our procedure differs in four respects.
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item \emph{The algorithm is chosen per model.} The model file is read as a mathematical problem, its origin is identified, and a specific proof strategy is selected. A solver detects some structure automatically, but it does not, for example, recognise that a set of nonlinear equations describes a known point-packing problem.
+\item \emph{Branching takes place in a different space.} In \inst{ann\_cumene\_tanh} only the network inputs are branched on, and in the \inst{transswitch} instances only the line switches, while a solver may also branch on intermediate variables.
+\item \emph{The bound may need no solver at all.} \inst{hvycrash} has a constant objective on its feasible set, which follows from one equation; the best listed dual bound was $-2.185\cdot10^{8}$ and the optimum is $-0.2185$. \inst{junkturn} is infeasible by a norm argument.
+\item \emph{Solvers are used as components.} Conic and local solvers provide multipliers and feasible points, whose validity is then evaluated separately. MILP solvers and SCIP are applied to an equivalent, tighter model. For the \inst{mpbp} instances the same solver, SCIP, closes the reformulated model.
+\end{enumerate}
+Table~\ref{tab:groups} shows the main step that gave the dual bound. The price of this approach is generality: each method applies to one instance or one family, and new code must be written and checked, whereas a solver is reusable and extensively tested.
+\begin{table}[ht]\centering\footnotesize
+\caption{Main step for the dual bound of the \nBeyond{} newly closed instances, and the role of numerical solvers. Each instance is counted once.}\label{tab:groups}
+\begin{tabular}{llr}\toprule
+Main step & Typical role of a solver & Instances\\\midrule
+\tabinput{tab_groups.tex}\end{tabular}\end{table}
+
+\section{Computational setup}
+The work was done in two sessions on two different computers. No commercial solver was run in either session; bounds attributed to commercial solvers are those listed by MINLPLib. Running times were not recorded in a uniform way and range from seconds to several hours, so we do not report a performance comparison.
+
+\paragraph{First session.} The computations were run on a desktop computer with an Apple M4 processor (10 cores) and 32\,GB of memory. We used SCIP~10 through PySCIPOpt 6.3.0 \cite{scip}, HiGHS 1.16.1 \cite{highs}, Clarabel 0.11.1 \cite{clarabel}, SCS 3.4.0, Ipopt \cite{ipopt} through CasADi 3.8.2 \cite{casadi}, and python-flint 0.9.0 for ball arithmetic, together with our own code in Python and C/C++.
+
+\paragraph{Second session.} The computations were run on a laptop computer with an Apple M5 Pro processor (18 cores) and 48\,GB of memory. We used SCIP 10.0.2 (with SoPlex 8.0.2) through PySCIPOpt 6.3.0, HiGHS 1.16.1, Clarabel 0.11.1, and Ipopt through CasADi 3.8.2, together with our own code in Python 3.12 and C/C++. Validated bounds (class V) were certified in exact rational or interval arithmetic, using Python's \texttt{fractions} module and mpmath 1.4.1. Up to about 18 solver runs were executed concurrently, usually with one thread each.
+
+\paragraph{Use of artificial intelligence.} The models were analysed, the code was written and run, and this report was drafted by AI agents (Claude, Anthropic, used through Claude Code) under the direction of the author(s). Two agent sessions worked on disjoint sets of instances. The results have not been checked line by line by a human expert, and we encourage independent verification.
+
+\section{Results}
+Of the 522 instances, \nTried{} were attempted. An unsuccessful run of SCIP with default settings on the original model is not counted as an attempt. The instances not attempted are \nNoRec{} that had already been closed in the library, most often by \topNoRec{}, and the two open instances \inst{methanol50} and \inst{methanol100}. Two of the confirmed instances (\inst{ex1233}, \inst{pooling\_digabel16}) were closed by such a SCIP run alone. The instance \inst{waterund01} is counted as attempted but not closed, because two longer runs with loosened equations, of 3000~s and 12000~s, were made for it (Section~\ref{sec:lim}). Table~\ref{tab:summary} gives the overall outcome.
+
+\subsection{Comparison with the live library}\label{sec:lib}
+This section uses only the MINLPLib pages as the reference. Among the \nBeyond{} instances not closed by any listed solver,
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item for \nSame{} the best listed point is proved optimal within the tolerance;
+\item for \nNewP{} we also provide a better feasible point than the best listed one;
+\item for \nNoP{} no feasible point was listed;
+\item \nInf{} are infeasible and one (\inst{quantum}) is unbounded.
+\end{itemize}
+The other \nOne{} instances had been closed by a listed solver or contributor. Table~\ref{tab:solvers} counts them by name; the names for each instance are given in Table~\ref{tab:confirmed} and at the end of the appendix. The entry for \inst{gams05} is doubtful: LINDO reports infeasibility, while four other solvers list a finite bound of 540.
+\begin{table}[ht]\centering\footnotesize
+\caption{Solvers and contributors whose dual bound on the live MINLPLib pages closes an instance (gap at most $10^{-4}$ to the best listed point, or infeasibility reported). An instance closed by several of them is counted in each row, so the columns do not add up to the totals \nConf{} and \nUntried{}.}\label{tab:solvers}
+\begin{tabular}{lrrr}\toprule
+Listed solver or contributor & Confirmed here & Not reproduced here & Total\\\midrule
+\tabinput{tab_solvers.tex}\end{tabular}\end{table}
+
+Of the \nFin{} instances with a finite optimum, \nTight{} are closed to a gap of $10^{-6}$. Tables~\ref{tab:beyond} and \ref{tab:confirmed} list all closed instances.
+
+Of the \nOpen{} instances that remain open in this work, \nImprD{} have a better dual bound and \nImprP{} a better primal bound than their library page (Table~\ref{tab:open}). For \nTransD{} pooling instances the better dual bound is the listed bound of an equivalent formulation of the same problem, and for most of these the better primal value is also listed there. Such instances are not counted as improvements of the best known values. For \inst{kall\_ellipsoids\_tc05a} we found a packing of volume 38.3356; the library lists 39.3979 and the best published value is 39.2879 \cite{kallrathell}. Its optimality is not proved. In total, \nImprBest{} open instances have a dual bound or solution that is better than any other known to us. For \nImprClaim{} of them (\inst{densitymod}, \inst{ex8\_3\_7}, \inst{nuclear10b}) there are outside claims that we could not check.
+
+\subsection{Comparison with the literature}\label{sec:lit}
+Table~\ref{tab:cross} relates the evidence class of our bounds to the literature status of the \nBeyond{} instances above.
+\begin{table}[ht]\centering\footnotesize
+\caption{Closed instances by evidence class. The first six columns cover the \nBeyond{} instances not closed by any solver listed in the library, split by literature status; the last column covers the \nConf{} confirmations.}\label{tab:cross}
+\begin{tabular}{lrrrrrrr}\toprule
+ & \multicolumn{6}{c}{Not closed by any solver on the instance's own page} & Confirmed\\\cmidrule(lr){2-7}
+Evidence class & S & L & R & U & N & Total & \\\midrule
+\tabinput{tab_cross.tex}\end{tabular}\end{table}
+
+\paragraph{Already solved.} For \nLitS{} instances an earlier solution exists, and our result is a confirmation. The largest group, \nGusevN{} instances, is treated in \cite{gusev}, where the bounds are certified in exact or outward-rounded arithmetic, mostly with gaps of at most $10^{-6}$. Those certificates are in general stronger than ours. The gaps in \cite{alviz} are also smaller than ours. Nine \inst{mpbp} instances were solved by Ovalle et al.\ \cite{ovalle}, whose paper is also cited on the library page of \inst{mpbp\_07}. The layouts of \inst{faclay60} to \inst{faclay80} were proved optimal in a master's thesis of 2020 \cite{schwiddessen}; our bounds confirm these results independently and account for rounding errors, but have a larger gap. The solutions of \inst{sonet22v5}, \inst{sonet24v5}, \inst{sonet25v6} and \inst{tln12} in \cite{gusevbench} appeared on 14 December 2026, about a week before our computations. Others follow from known theorems, from older papers \cite{raghunathan,gau}, or from results for the same data in other collections, such as QAPLIB \cite{qaplib} and QPLIB \cite{du,mittelmann,mittcn}.
+
+\paragraph{Solved in the library in another formulation.} This holds for \nLitL{} instances. The equivalent models are named in Table~\ref{tab:beyond}. The models \inst{cesam2cent} and \inst{cesam2log} have the same constraints, and their objectives differ by at most $1.6\cdot10^{-6}$, so the bound listed for ANTIGONE carries over with a gap of $5.6\cdot10^{-5}$. The infeasibility of \inst{powerflow2383wpp} follows from that listed for \inst{powerflow2383wpr}, which has the same constraints except for additional angle limits in the former. The models \inst{ndcc14persp} and \inst{ndcc16persp} are also closed in a public solver log \cite{mittnb}.
+
+\paragraph{Earlier runs with a larger gap.} The working paper behind the \inst{sfacloc1} instances \cite{lejeunewp} reports runs that stopped at a gap of 0.5\% for the cases that correspond to \inst{sfacloc1\_3\_90}, \inst{sfacloc1\_3\_95} and \inst{sfacloc1\_4\_95}. It prints no bounds, but such a run implies a dual bound of at least 0.995 times the optimal value, about 11.564, 12.241 and 11.128. These are much better than the best bounds listed in the library (8.477, 7.458 and 2.103), but do not close the instances at our tolerance. For \inst{sfacloc1\_3\_80}, \inst{sfacloc1\_4\_80} and \inst{sfacloc1\_4\_90} no run reached 0.5\% within the time limit of 9000~s. The match is likely but not certain, because the paper describes 30 demand points and the library models have 15. The published version \cite{lejeune} was not available to us. For \inst{sfacloc1\_3\_80}, \inst{sfacloc1\_3\_95}, \inst{sfacloc1\_4\_80}, \inst{sfacloc1\_4\_90} and \inst{sfacloc1\_4\_95} the label ``no earlier proof found'' therefore rests on the working paper, and an earlier solution in the published version cannot be excluded.
+
+\paragraph{Closely related problems.} Of the \nLitR{} related cases, most are power flow and transmission switching problems on the same networks \cite{bingane,kocuk}. For \inst{acopf\_case1354pegase} the published gap is $1.03\cdot10^{-4}$ \cite{bingane}, just above our tolerance; ours is $9.9\cdot10^{-5}$. 
+
+\paragraph{The unclear cases.} Table~\ref{tab:unclear} gives the reason for each of the \nLitU{} instances labelled U. For the first two groups the doubt concerns only priority: the instance may have been solved before, but the source does not allow us to check it. Our own results do not depend on these claims. The following cases could also concern the correctness of our result.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \inst{arki0009} and \inst{arki0010}. The study \cite{gu} states that it found new best solutions for 52 of 60 MINLPLib instances, and both are marked as successes. A solution better than the listed one by more than our gap (below $10^{-8}$ in relative terms) would contradict our bounds. No objective values are printed, and the criterion for success on MINLPLib is not defined there. The same mark is given to 13 instances, among them \inst{contvar}, \inst{btest14} and \inst{arki0011}, whose listed bounds and points already agree to $10^{-6}$ and leave no room for a substantial improvement. The mark therefore does not establish a contradiction. Evaluating the authors' points in the library models would settle the question.
+\item \inst{bayes2\_20} and \inst{bayes2\_30}. Our proofs hold for the exact model and use no solver tolerance, but the models are ill conditioned (Section~\ref{sec:conv}). A solver with ordinary feasibility tolerances may therefore report values below our bounds.
+\end{itemize}
+\begin{table}[ht]\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{The instances labelled U: earlier claims and why they could not be checked.}\label{tab:unclear}
+\input{tab_unclear.tex}\end{table}
+
+The web article \cite{rybin} also claims optimal or improved values for other instances, among them \inst{nuclear10b} and \inst{densitymod}; we did not find certificates for them.
+
+\paragraph{No earlier proof found.} This label applies to \nLitN{} instances. Seven of them need a qualification: \inst{nuclearvb}, \inst{nuclearvc}, \inst{nuclearvd}, \inst{nuclearve} and \inst{nuclearvf} are conditional, and \inst{heatexch\_gen1}, \inst{heatexch\_gen2} are ill-posed (Section~\ref{sec:audit}). This leaves \nCleanN. The instances \inst{mpbp\_36}, \inst{waterful2}, \inst{waterund28}, \inst{nuclearve} and \inst{nuclearvf} were closed after the literature search of 23 December. For \inst{waterful2} only a few short searches were made since, so its label is less certain. For the two nuclear instances we made a separate check and found no earlier proof. The enumeration itself was proposed before us, in a public note of 23 September 2026 in the repository of \cite{gusev} (Section~\ref{sec:audit}). Two older papers on this reload problem, by Quist and coauthors (1999 and 2001), were not read in full. In \nStrictN{} cases the certificate is exact or validated. For \inst{waterund27} and \inst{waterund28} the best published gaps known to us are 0.43\% and 1.52\% \cite{castro}; a few further searches for \inst{waterund28} on 24 December found nothing better. Zhou et al.\ \cite{zhou} report that the problems WUN26 to WUN36, which include these two instances, did not converge with any of the algorithms they tested; the smallest gap threshold in their comparison is 0.1\%. We did not see their gaps per instance, which are in the supporting information. For \inst{mpbp\_09}, \inst{mpbp\_32}, \inst{mpbp\_35} and \inst{mpbp\_36} the instance table of \cite{ovalle} shows no closed gap, although the values given for \inst{mpbp\_09} and \inst{mpbp\_35} equal our optimal values. That article also reports how many instances its new decomposition solves to a gap of 0.0\%, without naming them, so we cannot exclude that some of these four are among them. For \inst{kall\_circlesrectangles\_c6r1}, \inst{c6r29} and \inst{c6r39}, optimality was claimed in \cite{kallrath} at values worse than ours, so those claims are refuted. The same holds for \inst{autocorr\_bern40-40} and \inst{autocorr\_bern45-45}: POLIP \cite{polip} marks them as solved with the values $-67964$ and $-112764$, while our points have the values $-68064$ and $-112916$. The proved optima for binary sequences with low autocorrelation \cite{packebusch} do not apply to the \inst{autocorr\_bern} instances labelled N, because their stored objective is a different function (Section~\ref{sec:audit}). For the \inst{ringpack} instances, exact methods exist for the related problem of packing rings into the smallest number of rectangles \cite{gleixner}, which has a different objective.
+
+\paragraph{Instances for which the literature is ahead.} Table~\ref{tab:lit} lists instances whose published values are better than those of the library and, in part, better than ours. \litahead{} For \inst{waternd\_modena} the published lower bound is better than ours, while our feasible design has the lowest cost known to us. For \inst{waternd\_fosspoly1}, designs of cost 28043.86 and 27850.59 have been published, which is lower than ours, but it is doubtful whether they are feasible.
+\begin{table}[ht]\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\caption{Library, literature and this work, for selected instances. Library: live MINLPLib pages, 22 December 2026. A dash means that no value, or no better value, is available. The published value of \inst{faclay75} is reduced by 0.5 to match the constant term of the library model. The sign of \inst{pooling\_sppc3pq} follows the library.}\label{tab:lit}
+\begin{tabular}{llrrrlrrl}\toprule
+ & & \multicolumn{2}{c}{Live library} & \multicolumn{2}{c}{Literature} & \multicolumn{3}{c}{This work}\\\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
+Instance & Sense & Dual & Primal & Dual & Primal & Dual & Primal & Status\\\midrule
+\tabinput{tab_literature.tex}\end{tabular}\end{table}
+
+\subsection{Model issues and listed bounds}\label{sec:audit}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \inst{junkturn} is infeasible in exact arithmetic. The fixed end point has a norm that the dynamics cannot reach. The conflict is about $10^{-10}$ per constraint, so solvers accept points within their tolerances.
+\item \inst{quantum} is unbounded below, since the gamma function in the objective has a pole inside the variable bounds. A finite lower bound of 0.765 printed in \cite{davarnia} can therefore not hold for the stored model.
+\item In \inst{heatexch\_gen1}, \inst{heatexch\_gen2} and \inst{heatexch\_gen3} the logarithmic mean temperature difference is modelled with an additive constant that creates a pole. The heat exchanger area can be driven to zero and the infimum is not attained. The values reported here refer to the model as written and have no engineering meaning. The pole had been described publicly before, in the documentation of the solver Discopt \cite{discopt} and in the repository of \cite{gusev}.
+\item The stored \inst{kan} models have no exactly feasible point \cite{gusev}. For them, closed means closed within a feasibility tolerance.
+\item For 14 of the 29 \inst{autocorr\_bern} instances the stored objective differs from the energy that the name describes, that is, the sum of the squared autocorrelations over all windows of length $R$ in a sequence of length $N$, by more than a constant: 30-23, 30-30, 35-26, 35-35fix, 40-30, 40-40, 45-34, 45-45, 50-38, 50-50, 55-41, 55-55, 60-45 and 60-60 (written $N$-$R$). We tested this by evaluating both functions on random sequences; for the other 15 instances they agreed up to a constant in all tests. For $R=N$ the optimal energies are known up to $N=66$ \cite{packebusch}. For $N=40$, 45, 50, 55 and 60 they are 108, 118, 153, 171 and 218, while our optimal points of the stored models have the energies 644, 1318, 1177, 1619 and 2122. Our results refer to the stored models.
+\item The constraints of \inst{ngone} are not the distance constraints described on the instance page.
+\item The closures of \inst{nuclearva}, \inst{nuclearvb}, \inst{nuclearvc}, \inst{nuclearvd}, \inst{nuclearve} and \inst{nuclearvf} are conditional. All reload patterns were enumerated, in two complete runs per instance that agree on the best pattern. For a given pattern the equilibrium cycle is computed by a fixed-point iteration. The result is a proof only if every pattern has exactly one equilibrium cycle in the whole region where the reactivities stay positive. This is also needed for patterns whose computed cycle violates the power limit or has an eigenvalue below the target of the search. The condition was tested on 20{,}000 random patterns per instance with six starting points each, but it is not proved, and the test cannot detect a cycle that repels the iteration.
+
+The enumeration and this condition were described before us in a note in the repository of \cite{gusev} (\texttt{minlp-notes/research-20260922/nuclear-global/assessment.md}, 23 September 2026), which reports that a full run was started and stopped. The best points of \inst{nuclearvb}, \inst{nuclearvd} and \inst{nuclearve} were published there first. The note counts 79{,}833{,}600 patterns. For \inst{nuclearva} our runs cover the same number. For the other five they cover 239{,}500{,}800, because they try all three pairings of the four nodes of half weight, while the model fixes one pairing. The larger set gives a valid bound, and the reported points are feasible for the model as written. Without the condition these instances are open, and the best certified bounds known to us are those of the note: $-1.182044$, $-1.184036$, $-1.194607$, $-1.193068$, $-1.189370$ and $-1.178376$, in the order above.
+\item Our feasible points contradict the following listed dual bounds (all minimisation): \inst{heatexch\_gen1} (ANTIGONE, BARON, LINDO), \inst{heatexch\_gen2} (BARON, LINDO), and both \inst{transswitch2383} instances (COUENNE). The bound for \inst{methanol50} (LINDO) is contradicted by a listed feasible point, and those for \inst{nuclearve} and \inst{nuclearvf} (LINDO) by published ones (Section~\ref{sec:conv}). Two further bounds are contradicted by small amounts: for \inst{ghg\_3veh} the bound 7.7543245 (ANTIGONE, BARON) by the library's own point, by $4.1\cdot10^{-5}$ in relative terms, and for \inst{nuclear14} the bound $-1.12965944$ (LINDO) by our point $-1.12970974$, by $4.5\cdot10^{-5}$. The bound $-1.01423116$ with which LINDO closes \inst{nuclearva} is also invalid, but only by $7.7\cdot10^{-5}$ in relative terms: we found a feasible point with value $-1.0143096$, slightly better than the value $-1.0143049$ published in the repository of \cite{gusev}. By the rule used for the four instances excluded in Section~\ref{sec:conv}, \inst{nuclearva} could be excluded as well, and our result would then count as a closure without an earlier proof. We made the more cautious choice: the instance is counted as closed in the library, and our own result as a confirmation. A systematic audit is given in \cite{gusev}.
+\end{itemize}
+
+\section{What the study shows about AI agents}\label{sec:ai}
+The study can also be read as a test of what a general-purpose AI coding agent can do in global optimization. There was no control group, so the observations below are qualitative.
+
+\paragraph{Setting.} The agent was Claude Code, a command-line agent that reads files, writes and runs programs and searches the web. It worked from 22 to 24 December 2026 in two main sessions, each on its own computer, supported by smaller sessions for the literature search and for single instances. Human input consisted of short instructions, such as which instances to continue with, and of passing on useful techniques from one session to the other. No model-specific derivation was supplied by a human. The first session wrote several hundred scripts, about 25\,000 lines of code.
+
+\paragraph{What the agent did well.}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Reading models.} The agent recovered the underlying problem from an anonymous algebraic model, and recognised hidden separability, implied convexity or redundant variables. This was the decisive step in most cases.
+\item \emph{Breadth.} It combined conic optimization, interval analysis, dynamic programming, combinatorial enumeration, optimal control and discrete geometry. A single researcher rarely works in all of these areas.
+\item \emph{Low cost of special-purpose code.} Writing a dedicated branch and bound for one instance is seldom worthwhile for a human. For an agent it is routine, which makes instance-specific proofs practical for a whole library.
+\item \emph{Persistence.} Several instances, such as those of the \inst{waterno2} family, were closed only after earlier approaches had failed and the bound had been improved in several steps.
+\item \emph{Finding defects.} Analysing the models also exposed an unbounded, an infeasible and several ill-posed models, and listed bounds that are not valid.
+\end{itemize}
+
+\paragraph{Where the agent fell short.} Scale and hard combinatorics remain difficult. \nOpen{} instances stay open, among them large power flow, pooling and nuclear reload problems. Here the agent met the same limits as the solvers.
+
+\paragraph{Consistency with other studies.} Other recent studies of AI agents on MINLPLib reach related results: certificates and an audit of listed bounds \cite{gusev}, a certified bound for \inst{waterund36} \cite{epi}, and better feasible points \cite{gu}. The agreement of our values with those of \cite{gusev} and \cite{alviz} supports the correctness of both.
+
+\paragraph{What cannot be concluded.} We did not compare with other agents or with solvers given equal computing time. Published solutions of some instances may have been part of the training data of the language model. The library also favours this approach, since many of its models have structure that was lost in the algebraic formulation. The results therefore do not show how an agent would perform on unstructured or industrial models.
+
+\paragraph{Implications.} An agent of this kind complements a global solver and does not replace it: the agent finds the structure, and established solvers do much of the numerical work. We see three practical consequences. First, an agent should be asked for a certificate that a small, independent program can check, not only for a value. Second, benchmark libraries would benefit from storing such certificates with the bounds. Third, reductions that agents find repeatedly, such as branching on the few variables that determine the others, are candidates for automatic detection in solvers.
+
+\section{Limitations}\label{sec:lim}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Most dual bounds are of class F or S and could be affected by rounding or solver errors. In some cases (\inst{waterno2}) the validity of piecewise-linear underestimators was checked by sampling and the bound was reduced to allow for the largest error found, which is not a proof. For \inst{waterno2\_24} the reduction (0.307) decides whether the gap of $10^{-4}$ is met: the largest total error found was 0.256, and at most 0.338 could be allowed.
+\item SCIP can return a wrong result on models with nonlinear equations. In a control run for \inst{mpbp\_07}, SCIP 10.0.2 declared a part of the model infeasible although it contains a verified feasible point, in one of 16 runs with different random seeds. Gusev and Bernal Neira \cite{gusev} report wrong optimal values of SCIP 10.0.2, 10.0.3 and 10.1.0 on subproblems of \inst{waterno2\_06} for some random seeds, and trace them to a rounding error in the propagation of a nonlinear equation. The symptom is similar, but we have not shown that the cause is the same. All fourteen closed \inst{mpbp} instances were confirmed with widened equations; some bounds of the open \inst{mpbp} instances still rest on runs without this safeguard.
+\item The closures of our first session that depend on SCIP for models with nonlinear equations were solved again in the same way, with loosened equations and another random seed. This confirmed \inst{ex1233}, \inst{pooling\_digabel16}, \inst{waternd\_blacksburg}, \inst{kall\_circlespolygons\_c1p5a}, \inst{pindyck}, \inst{multiplants\_mtg1b}, \inst{gasprod\_sarawak16} and \inst{gasprod\_sarawak81}. The exception is \inst{waterund01}. A first run had closed it with a gap of $9.4\cdot10^{-5}$, but two repeats reached their time limits (3000~s and 12000~s) with gaps of $1.33\cdot10^{-4}$ and $1.35\cdot10^{-4}$. They do not contradict the optimal value, but do not confirm the closure either. We therefore do not count \inst{waterund01} as closed in this work; the library lists it as closed.
+\item The closure of \inst{waterful2} has a gap of $9.0\cdot10^{-5}$, close to our tolerance, and rests on HiGHS. All 27 parts were solved twice with this solver, with different random seeds and tolerances. An attempt to confirm them with SCIP was stopped without a result, because the first runs reached their time limit of 40 minutes.
+\item The closure of \inst{waterund28} has a gap of $9.90\cdot10^{-5}$, just inside our tolerance of $10^{-4}$. The proof was set up to reach this tolerance and does not show that the listed solution is optimal to higher accuracy.
+\item The dual bounds were not all verified by a second program.
+\item The literature search cannot exclude further earlier results. Several sources could not be read in full, among them the journal version \cite{lejeune} of the working paper \cite{lejeunewp}, and some published results are only matched to an instance by its name, size and optimal value.
+\item The library data are a snapshot. Results submitted later are not considered.
+\end{itemize}
+
+\section{Verification and data availability}\label{sec:verify}
+A closed instance rests on two claims that are checked in different ways.
+
+\paragraph{Primal bounds} can be checked directly. With this report we provide solution files for 250 instances, which hold the points used here, and a short script that evaluates them in the original MINLPLib models with the model reader of CasADi, which was not the evaluation code used to obtain the results. It confirms the objective value and a violation below $10^{-6}$ for all of them. For \inst{dosemin3d}, \inst{waternd\_fosspoly1} and \inst{waternd\_modena} no solution file has been prepared yet. All other points are those of the library. The public repository adds the library's points for the remaining closed instances. For seven of these the library offers no model file in the format that the script reads; the script confirms all others.
+
+\paragraph{Dual bounds} are harder to check, and the effort depends on the evidence class.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Known theorems and analytic arguments} (e.g.\ \inst{junkturn}, \inst{hvycrash}, \inst{polygon50}) can be checked by reading the argument and comparing it with the model.
+\item \emph{Relaxations with dual multipliers} can be checked without repeating the optimization: by weak duality, any multipliers give a valid bound, which only has to be evaluated, preferably in rational or interval arithmetic.
+\item \emph{Enumeration, dynamic programming and branch and bound} have to be repeated, ideally with an independent implementation.
+\item \emph{Solver-dependent bounds} can be tested by solving the reformulated model with a different solver. The equivalence of the reformulation must be checked separately.
+\end{itemize}
+In all cases the step from the original model to the reduced problem has to be verified by a reader. It is not covered by a numerical check. As a simple test for errors, any feasible point better than one of our dual bounds by more than the feasibility tolerance would refute that bound.
+
+\paragraph{Data.} The solution files, the checking script and a table of all claims accompany this report. The programs and certificates for the dual bounds of the closed instances are available in the repository \url{\repourl}, and those for the improved bounds of open instances as far as they have been traced. The stored proof of \inst{waterund28} (1.2~GB) is too large for the repository and is attached to its release v2026.12.24. So far 38 of the \nClosed{} closures have been recomputed, or their certificates checked again, from a clean copy of the repository. The instance table there states which ones. Such a rerun uses our own programs and is not an independent verification. The dual bounds should therefore be regarded as claims that have not been independently verified, except where they agree with the literature. The code is released under the MIT license, and the data and this report under CC BY 4.0.
+
+\section{Conclusions}
+Within the stated tolerance, \nClosed{} of 522 nonconvex MINLPLib instances were closed, \nNewClosed{} of them without an earlier solution known to us. For \nLitN{} of these we found no earlier proof or claim at all, subject to the qualifications above. The comparison with the literature also shows that many instances listed as open in the library had been solved elsewhere, often in supporting information, theses or solver logs. The study indicates that an AI agent can carry out model-specific analysis for a whole library, a task that is usually too costly by hand. The most useful next step is to replace floating-point bounds by validated certificates, as done for part of the collection in \cite{gusev,alviz}. The remaining open instances include large optimal power flow problems with gaps between $10^{-3}$ and $2\cdot10^{-2}$, pooling problems, and nuclear reload problems.
+
+\begin{thebibliography}{99}\raggedright\small\setlength{\itemsep}{1pt}
+\bibitem{alviz} A. Alviz-Meza. Stored energy and price curves in the global optimization of pump and hydropower scheduling. Preprint, version 4.0, Optimization Online, December 2026. Data: \url{https://doi.org/10.5281/zenodo.25471999}.
+\bibitem{casadi} J. A. E. Andersson, J. Gillis, G. Horn, J. B. Rawlings, M. Diehl. CasADi: a software framework for nonlinear optimization and optimal control. \emph{Math. Program. Comput.} 11:1--36, 2019.
+\bibitem{bartonli} P. I. Barton, X. Li. Optimal design and operation of energy systems under uncertainty. In \emph{Proc. IFAC DYCOPS}, December 2013.
+\bibitem{scipreport} K. Bestuzheva et al. The SCIP Optimization Suite 8.0. arXiv:2112.08872, 16 December 2021.
+\bibitem{scipeight} K. Bestuzheva, A. Chmiela, B. M\"uller, F. Serrano, S. Vigerske, F. Wegscheider. Global optimization of mixed-integer nonlinear programs with SCIP 8. arXiv:2301.00587, 2 January 2023.
+\bibitem{bienstock} D. Bienstock, M. Villagra. Accurate and warm-startable linear cutting-plane relaxations for ACOPF. arXiv:2403.08800, 4 February 2024.
+\bibitem{bingane} C. Bingane, M. F. Anjos, S. Le Digabel. Tight-and-cheap conic relaxation for the AC optimal power flow problem. arXiv:1908.02319, August 2019; \emph{IEEE Trans. Power Syst.} 33(6), 2018.
+\bibitem{qaplib} R. E. Burkard, S. Karisch, F. Rendl. QAPLIB: a quadratic assignment problem library. \emph{Eur. J. Oper. Res.} 55(1):115--119, 1991.
+\bibitem{bussieck} M. R. Bussieck, A. S. Drud, A. Meeraus. MINLPLib: a collection of test models for mixed-integer nonlinear programming. \emph{INFORMS J. Comput.} 15(1):114--119, 2003.
+\bibitem{castro} P. M. Castro. Global optimization of QCPs using MIP relaxations with a base-2 logarithmic partitioning scheme. \emph{Ind. Eng. Chem. Res.} 62(28):11053--11066, July 2023.
+\bibitem{cohn} H. Cohn. Table of spherical codes. \url{https://spherical-codes.org/}, accessed 23 December 2026.
+\bibitem{davarnia} D. Davarnia, M. Kiaghadi, J. Qiu. A graphical framework for global optimization of mixed-integer nonlinear programs. arXiv:2409.19794, 29 September 2024.
+\bibitem{delaat} D. de Laat, N. M. Leijenhorst, W. H. H. de Muinck Keizer. Optimality and uniqueness of the $D_4$ root system. arXiv:2404.18794, April 2024.
+\bibitem{deygupte} S. S. Dey, A. Gupte. Analysis of MILP techniques for the pooling problem. \emph{Oper. Res.} 63(2):412--427, 2015. Preprint: Optimization Online 2013/04/3849.
+\bibitem{discopt} Discopt. Development note \emph{pf4-rootgap-spike}, 14 July 2026. \url{https://github.com/jkitchin/discopt}.
+\bibitem{du} J. Du, Z. Yi, Y. Shen. Exact optimality certification of QPLIB 2096 through complete set partitioning. arXiv:2611.04230, 3 November 2026.
+\bibitem{fejestoth} L. Fejes T\'oth. \"Uber eine Absch\"atzung des k\"urzesten Abstandes zweier Punkte eines auf einer Kugelfl\"ache liegenden Punktsystems. \emph{Jahresber. Dtsch. Math.-Ver.} 53:66--68, 1943.
+\bibitem{foster} J. Foster, T. Szabo. Diameter graphs of polygons and the proof of a conjecture of Graham. \emph{J. Combin. Theory Ser. A} 114(8):1515--1525, 2007.
+\bibitem{gau} C.-Y. Gau, M. A. Stadtherr. Reliable nonlinear parameter estimation using interval analysis: error-in-variable approach. \emph{Comput. Chem. Eng.} 24:631--637, 2000.
+\bibitem{gear} GEAR. Public repository with BARON 25.12.10 logs. \url{https://github.com/Verified-Intelligence/GEAR}, accessed December 2026.
+\bibitem{goessparab} A. G\"o\ss, R. Burlacu, A. Martin. Parabolic approximation \& relaxation for MINLP. arXiv:2407.06143, 8 July 2024.
+\bibitem{gleixner} A. Gleixner, S. Maher, B. M\"uller, J. P. Pedroso. Exact methods for recursive circle packing. arXiv:1702.07799, 24 February 2017.
+\bibitem{goess} A. G\"o\ss. Clash of MINLP relaxations: piecewise linear vs.\ global parabolic. arXiv:2603.16505, 17 March 2026.
+\bibitem{clarabel} P. J. Goulart, Y. Chen. Clarabel: an interior-point solver for conic programs with quadratic objectives. \emph{Math. Program. Comput.} 18, 2026.
+\bibitem{gu} Y. Gu, Y. Wu, T. Guo, W. Song, Z. Cao. Autoresearch in mixed-integer linear and nonlinear programming. arXiv:2609.39360, 30 September 2026 (version 2, 1 October 2026).
+\bibitem{gusev} S. Gusev, D. E. Bernal Neira. Rigorous certificates for open MINLPLib instances and an audit of listed dual bounds. Manuscript M41, \url{https://github.com/SECQUOIA/agent-swarm-research}, October 2026. See also arXiv:2609.35719, 28 September 2026.
+\bibitem{gusevbench} S. Gusev, D. E. Bernal Neira. Automated research on the mathematics and algorithms of MINLP solvers with agent swarms. \url{https://sergey-gusev94.github.io/minlp-bench/paper.pdf}, 14 December 2026.
+\bibitem{scip} C. Hojny et al. The SCIP Optimization Suite 10.0. arXiv:2511.18580, 23 November 2025.
+\bibitem{epi} Y. Huang et al. Epi: towards a persistent, self-improving agent for autonomous research. arXiv:2610.24944, 18 October 2026.
+\bibitem{highs} Q. Huangfu, J. A. J. Hall. Parallelizing the dual revised simplex method. \emph{Math. Program. Comput.} 10:119--142, 2018.
+\bibitem{hungerlaender} P. Hungerl\"ander. Semidefinite optimization approaches to applications in facility layout and logistics. PhD thesis, Alpen-Adria-Universit\"at Klagenfurt, Optimization Online 2014/09/4548, 2014.
+\bibitem{jansson} C. Jansson, D. Chaykin, C. Keil. Rigorous error bounds for the optimal value in semidefinite programming. \emph{SIAM J. Numer. Anal.} 46(1):180--200, 2007.
+\bibitem{juenger} M. J\"unger, E. Lobe, P. Mutzel, G. Reinelt, F. Rendl, G. Rinaldi, T. Stollenwerk. Quantum annealing versus digital computing: an experimental comparison. \emph{ACM J. Exp. Algorithmics} 26, Article 1.9, July 2021.
+\bibitem{kallrath} J. Kallrath. Cutting circles and polygons from area-minimizing rectangles. \emph{J. Global Optim.} 43:299--328, 2009.
+\bibitem{kallrathell} J. Kallrath. Packing ellipsoids into volume-minimizing rectangular boxes. \emph{J. Global Optim.} 67:151--185, 2017.
+\bibitem{kocuk} B. Kocuk, S. S. Dey, X. A. Sun. New formulation and strong MISOCP relaxations for AC optimal transmission switching problem. arXiv:1510.02064, 2015.
+\bibitem{lejeune} M. A. Lejeune, F. Margot. Solving chance-constrained optimization problems with stochastic quadratic inequalities. \emph{Oper. Res.} 64(4):939--957, 2016. \url{https://doi.org/10.1287/opre.2016.1493}.
+\bibitem{lejeunewp} M. A. Lejeune, F. Margot. Solving chance-constrained optimization problems with stochastic quadratic inequalities. Working paper 2014-E8, Tepper School of Business, Carnegie Mellon University, 2014.
+\bibitem{xli} X. Li. Exact global optimality and uniqueness of six- and seven-particle Lennard-Jones clusters via spectral Gram relaxations. arXiv:2611.37098, 27 November 2026.
+\bibitem{lotero} I. Lotero, F. Trespalacios, I. E. Grossmann, D. J. Papageorgiou, M.-S. Cheon. An MILP-MINLP decomposition method for the global optimization of a source based model of the multiperiod blending problem. \emph{Comput. Chem. Eng.} 87:13--35, 2016.
+\bibitem{deborig} MINLPLib (archived). Page of the instance \inst{deb10}, archived 2014. \url{https://web.archive.org/web/2014id_/http://www.gamsworld.org/minlp/minlplib/deb10.htm}.
+\bibitem{mittelmann} H. Mittelmann. QUBO-QPLIB benchmark. \url{https://plato.asu.edu/ftp/qubo.html}, 13 December 2026.
+\bibitem{mittcn} H. Mittelmann. Continuous non-convex QPLIB benchmark. \url{https://plato.asu.edu/ftp/cnconv.html}, December 2026.
+\bibitem{mittnb} H. Mittelmann. Discrete non-convex QPLIB benchmark (non-binary). Logs for QPLIB 3670 and 3701, \url{https://plato.asu.edu/ftp/nonbinary_logs/}, 2026.
+\bibitem{ovalle} D. Ovalle, A. Bhatia, C. D. Laird, I. E. Grossmann. A logic-based decomposition for the global optimization of the multiperiod blending problem using symmetry-breaking cuts. \emph{Ind. Eng. Chem. Res.} 65(7):3981--3998, 9 February 2026. Supporting information, Table S9.
+\bibitem{peikert} R. Peikert, D. W\"urtz, M. Monagan, C. de Groot. Packing circles in a square: a review and new results. In \emph{System Modelling and Optimization}, LNCIS, 45--54, Springer, 1992.
+\bibitem{packebusch} T. Packebusch, S. Mertens. Low autocorrelation binary sequences. arXiv:1512.02475, December 2015.
+\bibitem{polip} POLIP. Library of polynomially constrained mixed-integer programming, sets \emph{hadamard} and \emph{autocorrelated\_sequences}. \url{https://polip.zib.de/}, accessed 23 and 24 December 2026.
+\bibitem{raghunathan} A. U. Raghunathan. Global optimization of nonlinear network design. \emph{SIAM J. Optim.} 23(1):268--295, 2013.
+\bibitem{reinhardt} K. Reinhardt. Extremale Polygone gegebenen Durchmessers. \emph{Jahresber. Dtsch. Math.-Ver.} 31:251--270, 1922.
+\bibitem{ruan} Z. Ruan, L. Shi. An enhanced semidefinite relaxation model combined with clique graph merging strategy for efficient AC optimal power flow solution. arXiv:2409.19609, 29 September 2024.
+\bibitem{rybin} D. Rybin. Web article, 23 November 2026. \url{https://rybindmitry.github.io/blogs/gpt-6-2-astra-is-superhuman-in-mathematical-optimization.html}.
+\bibitem{schwiddessen} J. Schwiddessen. Solution approaches for the single row facility layout problem based on semidefinite programming. Master's thesis, TU Dortmund, May 2020. \url{https://jan-schwiddessen.com/assets/pdfs/master_thesis.pdf}.
+\bibitem{shiau} C.-S. N. Shiau, J. J. Michalek. Global optimization of plug-in hybrid vehicle design and allocation to minimize life cycle greenhouse gas emissions. \emph{J. Mech. Des.} 133(8):084502, 2011.
+\bibitem{stolpe} M. Stolpe, M. P. Bends\o e. Global optima for the Zhou--Rozvany problem. \emph{Struct. Multidiscip. Optim.} 43:151--164, 2011.
+\bibitem{tasseff} B. Tasseff, R. Bent, M. A. Epelman, D. Pasqualini, P. Van Hentenryck. Exact mixed-integer convex programming formulation for optimal water network design. arXiv:2010.03422, 2020.
+\bibitem{trombettoni} G. Trombettoni, I. Araya, B. Neveu, G. Chabert. Inner regions and interval linearizations for global optimization. In \emph{Proc. AAAI}, 2011.
+\bibitem{ipopt} A. W\"achter, L. T. Biegler. On the implementation of an interior-point filter line-search algorithm for large-scale nonlinear programming. \emph{Math. Program.} 106:25--57, 2006.
+\bibitem{zhou} W. Zhou, L. Liu, J. Du. Global optimization for large-scale water network synthesis based on dynamic partition and adaptive bound tightening. \emph{AIChE J.} 71(1):e18607, January 2025.
+\end{thebibliography}
+
+\appendix
+\section{Results per instance}
+Column headings: \emph{Vars}, \emph{Cons} and \emph{Disc} are the numbers of variables, constraints and discrete variables; \emph{Ev.} is the evidence class; \emph{Lit.} is the literature status. A dash means that no value is available.
+\begin{landscape}
+\input{tab_beyond}
+\end{landscape}
+\input{tab_confirmed}
+\begin{landscape}
+\input{tab_open}
+\end{landscape}
+\subsection*{Instances closed by a listed solver and not reproduced here}
+\input{tab_untried}
+\end{document}
