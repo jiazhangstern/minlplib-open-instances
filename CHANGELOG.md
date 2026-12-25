@@ -2,7 +2,9 @@
 
 ## 25 December 2026
 
-321 of 522 instances closed. New: `mpbp_05` (upper bound 7676.88, solution 7676.156, gap 9.4e-5), which had been solved before in the literature; every part of the proof was settled on two computers (`proofs/first/mpbp_05/`). Also `waterund01`, `waterund17` and `waterund18`, closed before in the library, now by one linear program each with a bound in exact rational arithmetic (`proofs/first/waterund01_17_18/`). `waterund01` had been left out on 24 December because two repeats with SCIP did not confirm it.
+Better values for instances that stay open; 321 of 522 are closed. Lower bounds for `nuclear14`, `nuclear14a` and `nuclear14b` (-1.142600, `proofs/first/nuclear_storage/`) and `arki0002` (0.871429, before 0, `proofs/first/arki0002/`); upper bound for `mpbp_34` (5060, `proofs/first/mpbp_34/`); solutions for `pooling_sppb2` (-54604.0350) and `pooling_sppc0` (-88113.3483), all three versions of each.
+
+Earlier the same day, 321 closed. New: `mpbp_05` (upper bound 7676.88, solution 7676.156, gap 9.4e-5), which had been solved before in the literature; every part of the proof was settled on two computers (`proofs/first/mpbp_05/`). Also `waterund01`, `waterund17` and `waterund18`, closed before in the library, now by one linear program each with a bound in exact rational arithmetic (`proofs/first/waterund01_17_18/`). `waterund01` had been left out on 24 December because two repeats with SCIP did not confirm it.
 
 Earlier the same day, 317 of 522 instances closed. New: `elec200` (lower bound 18437.1394, solution 18438.8427, gap 9.2e-5; the exact bound published before left a gap of 1.3e-4). The bound is checked for all triples of points by two programs that share no code, in ordinary double precision (`proofs/first/elec200/`).
 

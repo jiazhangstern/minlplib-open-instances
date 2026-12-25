@@ -17,7 +17,7 @@ Baseline: the *best* bound of any solver on the live library pages of 22 Decembe
 | of these, already closed by at least one solver in the library | 129 |
 | of these, solved before only in the literature, as far as we found | 90 |
 | of these, no earlier proof or claimed solution known to us | 102 |
-| not closed, but best solution or bound known to us improved | 55 |
+| not closed, but best solution or bound known to us improved | 58 |
 
 "No earlier proof known to us" means that a search for each instance found none. It is not a claim that none exists. Corrections are welcome: please open an issue.
 
@@ -79,7 +79,7 @@ If a repeat fails, the instance is taken off the closed list and the change is r
 | `programs/` | programs of the first session, with the certificates that are stored |
 | `commands/` | the logged shell commands that recorded results; several proofs are short programs inside these files |
 | `logs/` | output of the runs |
-| `proofs/first/` | proof folders of `popdynm50`, `elec200`, `mpbp_05`, `waterund01`, `waterund17`, `waterund18`, `nuclearva`, `nuclearve` and `nuclearvf`, of the bounds for `nuclear14` and `nuclear25` (all versions) and for `mpbp_21` and `mpbp_30`, and the repeats of SCIP-based closures (programs, logs, README) |
+| `proofs/first/` | proof folders of `popdynm50`, `elec200`, `mpbp_05`, `waterund01`, `waterund17`, `waterund18`, `nuclearva`, `nuclearve` and `nuclearvf`, of the bounds for `nuclear14` and `nuclear25` (all versions) and for `arki0002`, `mpbp_21`, `mpbp_30` and `mpbp_34`, and the repeats of SCIP-based closures (programs, logs, README) |
 | `proofs/second/` | packages of the second session, each with a README, certificates, checks and logs |
 
 Column `solution_source` says whether a solution is the library's point or was found in this project.

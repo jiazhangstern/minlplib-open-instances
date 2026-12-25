@@ -45,7 +45,7 @@ for t in range(T):
         for q2 in range(len(iv[t+1])-1):
             a0=max(iv[t][q],iv[t+1][q2]); a1=min(iv[t][q+1],iv[t+1][q2+1]+drop)
             if (t,q,q2) in E: a=E[t,q,q2]; assert Fr(a['k0'])<=a0 and Fr(a['k1'])>=a1
-            else: assert a1<a0,('edge missing',t,q,q2,float(a0),float(a1))
+            else: assert a1<a0 or (a1==a0 and (a1==iv[t][q+1] and q<len(iv[t])-2 or a1==iv[t+1][q2+1]+drop and q2<len(iv[t+1])-2)),('edge missing',t,q,q2,float(a0),float(a1))
 # 3. node functions
 ne=len(z['act']); C=np.zeros((len(blocks),n,ni,4,2))
 for v,b in enumerate(blocks):

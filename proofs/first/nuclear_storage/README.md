@@ -1,6 +1,6 @@
 # Nuclear reload family: storage-function certificates
 
-**Result.** k_T <= 1.144596985 for `nuclear14`, `nuclear14a` and `nuclear14b`, and k_T <= 1.146289770 for `nuclear25`, `nuclear25a` and `nuclear25b`, so the minima are at least -1.144596985 and -1.146289770. The instances stay open: the best points are 1.1297097 and 1.1207143. "Rigorous" below means: every inequality is checked by `verify.py` in exact rational, interval or ball arithmetic, with the model data read from the .nl file. 
+**Result.** k_T <= 1.142600001 for `nuclear14`, `nuclear14a` and `nuclear14b`, and k_T <= 1.146289770 for `nuclear25`, `nuclear25a` and `nuclear25b`, so the minima are at least -1.142600001 and -1.146289770. The instances stay open: the best points are 1.1297097 and 1.1207143. "Rigorous" below means: every inequality is checked by `verify.py` in exact rational, interval or ball arithmetic, with the model data read from the .nl file. 
 
 ## Statement
 Core with n nodes, steps t = 1..T, m fresh nodes per cycle, K = 1.2 - d, power p_t >= 0 with sum 1 and p <= f, k_t p_t = K_t o (G p_t), K_{t+1} = K_t - a p_t. A certificate proves
@@ -29,7 +29,7 @@ g++ -O2 -frounding-math -march=native -o chk chk.cpp -lpthread
 xz -dk cert/*.xz
 python verify.py cert/nuclear14_seed0.pkl 2e-4 2 nuclear14 nuclear14a nuclear14b
 python verify.py cert/nuclear25_seed0.pkl 2e-4 2 nuclear25 nuclear25a nuclear25b
-python own_nu.py cert/nuclear14_seed0.pkl nuclear14a 1.144596985
+python own_nu.py cert/nuclear14_seed0.pkl nuclear14a 1.142600001
 python own_nu.py cert/nuclear25_seed0.pkl nuclear25a 1.146289770
 ```
 Each check takes a few seconds, each test under a minute. `verify.out` holds the first run (Linux, x86); the check was repeated on a Mac (ARM) with the same bounds.
