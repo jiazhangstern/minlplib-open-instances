@@ -2,7 +2,11 @@
 
 ## 25 December 2026
 
-316 of 522 instances closed. New: `popdynm50` (lower bound 19744.5853, gap 9.9e-5; the library lists 0), proved with ball arithmetic and confirmed by a second program (`proofs/first/popdynm50/`).
+317 of 522 instances closed. New: `elec200` (lower bound 18437.1394, solution 18438.8427, gap 9.2e-5; the exact bound published before left a gap of 1.3e-4). The bound is checked for all triples of points by two programs that share no code, in ordinary double precision (`proofs/first/elec200/`).
+
+Better values for instances that stay open: proved lower bounds for `nuclear14`, `nuclear14a`, `nuclear14b` (-1.144597) and `nuclear25`, `nuclear25a`, `nuclear25b` (-1.146290), in `proofs/first/nuclear_storage/`; bounds and solutions for `mpbp_05`, `mpbp_21` and `mpbp_30`, in `proofs/first/mpbp_bounds/`; solutions for `mpbp_33` and for `pooling_sppb2`, `sppb5`, `sppc1` and `sppc3` (all three versions of each).
+
+Earlier the same day, 316 closed. New: `popdynm50` (lower bound 19744.5853, gap 9.9e-5; the library lists 0), proved with ball arithmetic and confirmed by a second program (`proofs/first/popdynm50/`).
 
 Earlier the same day, 315 closed. New: `mpbp_07` (solver claim, gap 4.5e-5; the published gap was 2.6e-4), with the logs of both runs in `proofs/second/mpbp_07/`.
 

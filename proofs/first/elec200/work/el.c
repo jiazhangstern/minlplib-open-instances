@@ -1,0 +1,22 @@
+// Thomson problem local search.  cc -O3 -ffast-math -mcpu=native el.c -o el ; ./el SEED SECONDS OUTFILE
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include <string.h>
+#include <time.h>
+#define N 200
+typedef double V[3][N]; static unsigned long long s0; static double U(){ s0^=s0<<13; s0^=s0>>7; s0^=s0<<17; return (s0>>11)*0x1p-53; }
+static double E(const V x,V g){ double e=0; memset(g,0,sizeof(V)); for(int i=0;i<N;i++){ double xi=x[0][i],yi=x[1][i],zi=x[2][i],a=0,b=0,c=0,q=0; for(int j=0;j<N;j++){ double d0=xi-x[0][j],d1=yi-x[1][j],d2=zi-x[2][j],r2=d0*d0+d1*d1+d2*d2+(j==i),r=1/sqrt(r2); r=j==i?0:r; double r3=r*r*r; q+=r; a-=d0*r3; b-=d1*r3; c-=d2*r3; } e+=q; double t=a*xi+b*yi+c*zi; g[0][i]=a-t*xi; g[1][i]=b-t*yi; g[2][i]=c-t*zi; } return e/2; }
+static void nrm(V x){ for(int i=0;i<N;i++){ double r=1/sqrt(x[0][i]*x[0][i]+x[1][i]*x[1][i]+x[2][i]*x[2][i]); x[0][i]*=r;x[1][i]*=r;x[2][i]*=r; } }
+static double dot(const V a,const V b){ double s=0; const double*p=&a[0][0],*q=&b[0][0]; for(int i=0;i<3*N;i++) s+=p[i]*q[i]; return s; }
+#define M 8
+static double lbfgs(V x,double tol,int mx){ static __thread V g,xn,gn,d,S[M],Y[M]; double rho[M],al[M]; int k=0,cnt=0; double e=E(x,g); for(int it=0;it<mx;it++){ double gg=sqrt(dot(g,g)); if(gg<tol) break; memcpy(d,g,sizeof(V)); double*D=&d[0][0]; int m=cnt<M?cnt:M; for(int a=0;a<m;a++){ int q=(k-1-a+2*M)%M; al[q]=rho[q]*dot(S[q],d); double*y=&Y[q][0][0]; for(int i=0;i<3*N;i++) D[i]-=al[q]*y[i]; } double ga=m?1/(rho[(k-1+M)%M]*dot(Y[(k-1+M)%M],Y[(k-1+M)%M])):.002/ (gg>1?gg:1)*1.; for(int i=0;i<3*N;i++) D[i]*=ga; for(int a=m-1;a>=0;a--){ int q=(k-1-a+2*M)%M; double b=rho[q]*dot(Y[q],d),*ss=&S[q][0][0]; for(int i=0;i<3*N;i++) D[i]+=ss[i]*(al[q]-b); }
+  double sl=-dot(g,d); if(sl>=0){ cnt=0; memcpy(d,g,sizeof(V)); for(int i=0;i<3*N;i++) D[i]*=.001; sl=-dot(g,d);} double mxs=0; for(int i=0;i<3*N;i++) if(fabs(D[i])>mxs) mxs=fabs(D[i]); double st=mxs>.1?.1/mxs:1; double en; int ok=0; for(int h=0;h<25;h++){ for(int i=0;i<3*N;i++) (&xn[0][0])[i]=(&x[0][0])[i]-st*D[i]; nrm(xn); en=E(xn,gn); if(en<=e+1e-4*st*sl+1e-11){ ok=1; break; } st*=.4; } if(!ok){ if(cnt==0) break; cnt=0; continue; }
+  double*sx=&S[k][0][0],*yx=&Y[k][0][0]; for(int i=0;i<3*N;i++){ sx[i]=(&xn[0][0])[i]-(&x[0][0])[i]; yx[i]=(&gn[0][0])[i]-(&g[0][0])[i]; } double sy=dot(S[k],Y[k]); memcpy(x,xn,sizeof(V)); memcpy(g,gn,sizeof(V)); e=en; if(sy>1e-14){ rho[k]=1/sy; k=(k+1)%M; cnt++; } } return e; }
+static void rnd(V x){ for(int i=0;i<N;i++){ double z=2*U()-1,p=2*M_PI*U(),r=sqrt(1-z*z); x[0][i]=r*cos(p);x[1][i]=r*sin(p);x[2][i]=z; } }
+int main(int c,char**v){ s0=atoll(v[1])*0x9E3779B97F4A7C15ULL+12345; for(int i=0;i<20;i++)U(); double tl=atof(v[2]); static V x,y,b; static V g; double best=1e99; time_t t0=time(0); long starts=0,hops=0; while(time(0)-t0<tl){ rnd(x); double e=lbfgs(x,1e-3,3000); starts++; int bad=0; while(bad<150&&time(0)-t0<tl){ memcpy(y,x,sizeof(V)); // move the highest-energy points to empty places, or shake a cap
+   double q[N]; for(int i=0;i<N;i++){ q[i]=0; for(int j=0;j<N;j++) if(j!=i) q[i]+=1/sqrt(pow(x[0][i]-x[0][j],2)+pow(x[1][i]-x[1][j],2)+pow(x[2][i]-x[2][j],2)); }
+   if(U()<.6){ int nm=1+(int)(U()*3); for(int r=0;r<nm;r++){ int w=0; double bq=-1; for(int a=0;a<12;a++){ int i=(int)(U()*N); if(q[i]>bq){bq=q[i];w=i;} } double bx[3]={0,0,1},bm=1e99; for(int a=0;a<400;a++){ double z=2*U()-1,p=2*M_PI*U(),rr=sqrt(1-z*z),P[3]={rr*cos(p),rr*sin(p),z},s=0; for(int j=0;j<N;j++) if(j!=w){ double u0=P[0]-y[0][j],u1=P[1]-y[1][j],u2=P[2]-y[2][j]; s+=1/sqrt(u0*u0+u1*u1+u2*u2+1e-12);} if(s<bm){bm=s; memcpy(bx,P,sizeof P);} } y[0][w]=bx[0];y[1][w]=bx[1];y[2][w]=bx[2]; } }
+   else { int i=(int)(U()*N); double co=.75+.2*U(),am=.05+.2*U(); for(int j=0;j<N;j++) if(x[0][i]*x[0][j]+x[1][i]*x[1][j]+x[2][i]*x[2][j]>co) for(int a=0;a<3;a++) y[a][j]+=am*(2*U()-1); nrm(y); }
+   double e2=lbfgs(y,1e-3,3000); hops++; if(e2<e-1e-6){ e=e2; memcpy(x,y,sizeof(V)); bad=0; } else { bad++; if(e2<e+.15*U()*U()&&U()<.1){ e=e2; memcpy(x,y,sizeof(V)); } } if(e<best-1e-7){ memcpy(b,x,sizeof(V)); double f=lbfgs(b,1e-11,20000); if(f<best-1e-9){ best=f; printf("seed %s %lds start %ld hop %ld best %.9f\n",v[1],(long)(time(0)-t0),starts,hops,best); fflush(stdout); FILE*o=fopen(v[3],"w"); fprintf(o,"%.12f\n",best); for(int i=0;i<N;i++) fprintf(o,"%.17g %.17g %.17g\n",b[0][i],b[1][i],b[2][i]); fclose(o); } } } }
+ printf("DONE seed %s starts %ld hops %ld best %.9f\n",v[1],starts,hops,best); }

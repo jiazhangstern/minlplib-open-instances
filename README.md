@@ -13,11 +13,11 @@ Baseline: the *best* bound of any solver on the live library pages of 22 Decembe
 | | instances |
 |---|---|
 | attempted | 425 of 522 |
-| closed (proved optimal within a relative gap of 1e-4, infeasible or unbounded) | 316 |
+| closed (proved optimal within a relative gap of 1e-4, infeasible or unbounded) | 317 |
 | of these, already closed by at least one solver in the library | 126 |
 | of these, solved before only in the literature, as far as we found | 89 |
-| of these, no earlier proof or claimed solution known to us | 101 |
-| not closed, but best solution or bound known to us improved | 44 |
+| of these, no earlier proof or claimed solution known to us | 102 |
+| not closed, but best solution or bound known to us improved | 55 |
 
 "No earlier proof known to us" means that a search for each instance found none. It is not a claim that none exists. Corrections are welcome: please open an issue.
 
@@ -79,7 +79,7 @@ If a repeat fails, the instance is taken off the closed list and the change is r
 | `programs/` | programs of the first session, with the certificates that are stored |
 | `commands/` | the logged shell commands that recorded results; several proofs are short programs inside these files |
 | `logs/` | output of the runs |
-| `proofs/first/` | proof folders of `popdynm50`, `nuclearva`, `nuclearve` and `nuclearvf`, and the repeats of SCIP-based closures (programs, logs, README) |
+| `proofs/first/` | proof folders of `popdynm50`, `elec200`, `nuclearva`, `nuclearve` and `nuclearvf`, of the bounds for `nuclear14` and `nuclear25` (all versions) and for `mpbp_05`, `mpbp_21` and `mpbp_30`, and the repeats of SCIP-based closures (programs, logs, README) |
 | `proofs/second/` | packages of the second session, each with a README, certificates, checks and logs |
 
 Column `solution_source` says whether a solution is the library's point or was found in this project.
@@ -108,6 +108,8 @@ Column `solution_source` says whether a solution is the library's point or was f
     cc -O3 -o sonet/part sonet/part.c && python sonet/solve.py sonet22v4      # exhaustive block enumeration
     cd ../proofs/first/popdynm50
     python pq/prove.py pq/p50f.npz 8                                   # popdynm50: 3743 boxes, ball arithmetic, 8 processes
+    cd ../elec200
+    TP3CMIN=1e-5 python work/tp3check.py certificates/cert200_44.npz 2e-7 5    # elec200: inequality for all triples, 5 processes
     cd ../../second/faclay60_70_75_80
     python work/sdpver2.py 60 certificates/faclay60_cert.npz           # faclay60: certificate with 484,910 cuts
 
@@ -117,7 +119,7 @@ To find the evidence for one instance, look up its row in `results/instances.csv
 2. `programs` and `command`: the programs that computed the bound and the logged command that recorded it. Run them from `programs/`; programs in `z/` and `pq/` need `PYTHONPATH=.`.
 3. `logs`: the output of the recorded run.
 
-**How much was rerun.** So far 39 closed instances. Column `rerun_from_clean_copy` says `yes` only if the bound was computed again, or its certificate checked again, from a copy of this repository. Everything else is `not yet`: the programs are the ones that were used, but they were written during an exploratory search, are not polished, and some need a path or a compiled helper that you must build first (`programs/*.c`, `programs/*.cpp`). The programs list was traced from the session logs, so it can include helper programs or earlier attempts for the same instance. This holds even more for the improved bounds of open instances, which were traced automatically. The programs for seven open instances of the second session are in `proofs/second/open_instances/`. What they support differs: `elec200` has a certificate with its checker and `telecomsp_nor_sun` multipliers with a verifier in integer arithmetic; the bounds of `space960` and `gabriel09` come from solver runs stopped at a time limit, without a certificate; for `glider400`, `topopt-cantilever_60x40_50` and `topopt-mbb_60x40_50` there are better points but no better bound.
+**How much was rerun.** So far 40 closed instances. Column `rerun_from_clean_copy` says `yes` only if the bound was computed again, or its certificate checked again, from a copy of this repository. Everything else is `not yet`: the programs are the ones that were used, but they were written during an exploratory search, are not polished, and some need a path or a compiled helper that you must build first (`programs/*.c`, `programs/*.cpp`). The programs list was traced from the session logs, so it can include helper programs or earlier attempts for the same instance. This holds even more for the improved bounds of open instances, which were traced automatically. The programs for seven open instances of the second session are in `proofs/second/open_instances/`. What they support differs: `elec200` has a certificate with its checker and `telecomsp_nor_sun` multipliers with a verifier in integer arithmetic; the bounds of `space960` and `gabriel09` come from solver runs stopped at a time limit, without a certificate; for `glider400`, `topopt-cantilever_60x40_50` and `topopt-mbb_60x40_50` there are better points but no better bound.
 
 ## How this was made
 

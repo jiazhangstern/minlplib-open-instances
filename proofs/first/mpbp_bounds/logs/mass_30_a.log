@@ -1,0 +1,84 @@
+Running HiGHS 1.16.1 (git hash: ae2dc9e): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+MIP has 2472 rows; 1328 cols; 6844 nonzeros; 664 integer variables (620 binary)
+Coefficient ranges:
+  Matrix  [1e+00, 6e+01]
+  Cost    [2e+00, 6e+01]
+  Bound   [1e+00, 6e+01] (continuous)
+  Bound   [1e+00, 1e+00] (non-continuous)
+  RHS     [1e+00, 6e+01]
+Presolving model
+2472 rows, 1328 cols, 6844 nonzeros 0s
+2204 rows, 1199 cols, 6395 nonzeros 0s
+Presolve reductions: rows 2204(-268); columns 1199(-129); nonzeros 6395(-449) 
+
+Solving MIP model with:
+   2204 rows
+   1199 cols (608 binary, 0 integer, 0 implied int., 591 continuous, 0 domain fixed)
+   6395 nonzeros
+   Thread count: 4 available cores, 4 logical processors, using up to 1 workers across 1 threads.
+
+Src: B => Branching; C => Central rounding; F => Feasibility pump; H => Heuristic;
+     I => Shifting; J => Feasibility jump; L => Sub-MIP; P => Empty MIP; R => Randomized rounding;
+     S => Solve LP; T => Evaluate node; U => Unbounded; X => User solution; Y => HiGHS solution;
+     Z => ZI Round; l => Trivial lower; p => Trivial point; u => Trivial upper; z => Trivial zero
+
+        Nodes      |    B&B Tree     |            Objective Bounds              |  Dynamic Constraints |       Work      
+Src  Proc. InQueue |  Leaves   Expl. | BestBound       BestSol              Gap |   Cuts   InLp Confl. | LpIters     Time
+
+         0       0         0   0.00%   108411.6672     -inf                 inf        0      0      0         0     0.1s
+         0       0         0   0.00%   8653.88924      -inf                 inf        0      0      7       713     0.1s
+ R       0       0         0   0.00%   8477.234478     5565.2756         52.32%     4715    259    569      3679     2.1s
+ L       0       0         0   0.00%   8470.297115     7722.6854          9.68%     4686    321    569      4266     3.4s
+ L       0       0         0   0.00%   8470.297115     7833.7544          8.13%     4686    321    569      6596     4.7s
+ L       0       0         0   0.00%   8470.297115     8307.7286          1.96%     4259    131    569     10449     6.1s
+       126      26        43  53.28%   8468.294293     8307.7286          1.93%     4022    271    899     44786    11.1s
+       503     113       183  55.40%   8468.294293     8307.7286          1.93%     5421    140   2429     63990    16.2s
+       904     170       339  86.78%   8430.162192     8307.7286          1.47%     5529    282   3894     82915    21.2s
+      1197     229       448  89.16%   8424.033382     8307.7286          1.40%     6196    192   5332    101639    26.2s
+      1574     307       584  90.29%   8423.804515     8307.7286          1.40%     6286    167   6928    119434    31.3s
+      2149     355       840  91.85%   8422.42935      8307.7286          1.38%     6060    149   9722    137675    36.3s
+      2694     392      1084  93.03%   8419.898639     8307.7286          1.35%     6101    132   9902    157507    41.3s
+ T    2749     312      1094  93.05%   8413.645789     8317.2542          1.16%     6429    228   9677    161379    42.3s
+ T    2830      82      1133  93.53%   8413.645789     8347.6832          0.79%     6254    144   9834    162796    42.9s
+ T    2835      82      1134  93.53%   8413.645789     8347.6832          0.79%     6255    144   9834    163203    42.9s
+ T    2848      82      1141  93.53%   8413.645789     8347.6832          0.79%     6262    144   9938    163592    43.0s
+ T    2861      81      1147  93.54%   8413.645789     8348.2124          0.78%     6059    156   9771    164018    43.2s
+ T    2866      81      1149  93.54%   8413.645789     8348.2124          0.78%     6061    156   9771    164274    43.2s
+ T    3155      92      1283  93.93%   8408.622966     8348.2124          0.72%     5181    135   9541    175684    46.4s
+
+        Nodes      |    B&B Tree     |            Objective Bounds              |  Dynamic Constraints |       Work      
+Src  Proc. InQueue |  Leaves   Expl. | BestBound       BestSol              Gap |   Cuts   InLp Confl. | LpIters     Time
+
+ L    3412      75      1413  95.99%   8406.299049     8348.2124          0.70%     5029    197   9881    197196    52.2s
+      3762      46      1597  97.56%   8398.603984     8348.2124          0.60%     5278    173   9565    219913    57.3s
+      3822       0      1649 100.00%   8348.960839     8348.2124          0.01%     4740    184   9501    227239    59.3s
+
+Solving report
+  Status            Optimal
+  Primal bound      8348.2124
+  Dual bound        8348.96083883
+  Gap               0.00897% (tolerance: 0.01%)
+  P-D integral      3.72
+  Solution status   feasible
+                    8348.2124 (objective)
+                    1.07890000727e-13 (integrality violation)
+  Timing            59.28
+                    0.23 (Presolve)
+                        MIP    time [calls] = 0.03 [1]
+                        subMIP time [calls] = 0.21 [26]
+                    59.05 (Solve)
+                        MIP    time [calls] = 54.75 [1]
+                        subMIP time [calls] = 4.29 [24]
+                    0.00 (Postsolve)
+                        MIP    time [calls] = 0.00 [1]
+                        subMIP time [calls] = 0.00 [26]
+  Max sub-MIP depth 12
+  Nodes             3822
+  Repair LPs        0
+  LP iterations     227239
+                    43733 (strong br.)
+                    32592 (separation)
+                    13994 (heuristics)
+mpbp_30 ['v'] cols 1328 rows 2472 Optimal obj 8348.212 bound 8348.961 59s
+transfers 46
