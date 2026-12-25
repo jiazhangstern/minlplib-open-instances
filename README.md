@@ -13,11 +13,11 @@ Baseline: the *best* bound of any solver on the live library pages of 22 Decembe
 | | instances |
 |---|---|
 | attempted | 425 of 522 |
-| closed (proved optimal within a relative gap of 1e-4, infeasible or unbounded) | 315 |
+| closed (proved optimal within a relative gap of 1e-4, infeasible or unbounded) | 316 |
 | of these, already closed by at least one solver in the library | 126 |
 | of these, solved before only in the literature, as far as we found | 89 |
-| of these, no earlier proof or claimed solution known to us | 100 |
-| not closed, but best solution or bound known to us improved | 45 |
+| of these, no earlier proof or claimed solution known to us | 101 |
+| not closed, but best solution or bound known to us improved | 44 |
 
 "No earlier proof known to us" means that a search for each instance found none. It is not a claim that none exists. Corrections are welcome: please open an issue.
 
@@ -73,13 +73,13 @@ If a repeat fails, the instance is taken off the closed list and the change is r
 | folder | contents |
 |---|---|
 | `report/` | the report (PDF and LaTeX) |
-| `results/instances.csv` | one row per instance with a recorded result (423; seven attempted instances left none: `crudeoil_li03`, `crudeoil_li21`, `gabriel10`, `glider100`, `glider200`, `pooling_epa3`, `super3t`; for `cesam2log`, `ex5_3_3`, `wastewater14m2`, `waterund17` and `waterund18` only default SCIP was run, which is not counted as an attempt): library bounds, our bounds, evidence, literature status, method, and where to find its programs, command, logs and solution. Status `open` means not closed in this work: 30 of the 109 open rows are closed in the library, and where `our_dual` is a bound taken from the library, column `method` says so |
+| `results/instances.csv` | one row per instance with a recorded result (423; seven attempted instances left none: `crudeoil_li03`, `crudeoil_li21`, `gabriel10`, `glider100`, `glider200`, `pooling_epa3`, `super3t`; for `cesam2log`, `ex5_3_3`, `wastewater14m2`, `waterund17` and `waterund18` only default SCIP was run, which is not counted as an attempt): library bounds, our bounds, evidence, literature status, method, and where to find its programs, command, logs and solution. Status `open` means not closed in this work: 30 of the 107 open rows are closed in the library, and where `our_dual` is a bound taken from the library, column `method` says so |
 | `solutions/points/` | solutions in MINLPLib `.sol` format, for every closed instance that has one, and for open instances where a better point was found (still missing: `dosemin3d`, `waternd_fosspoly1`, `waternd_modena`), and the library's point for `waterund01` |
 | `solutions/check_points.py` | evaluates the solutions in the original models with CasADi, independently of our own code |
 | `programs/` | programs of the first session, with the certificates that are stored |
 | `commands/` | the logged shell commands that recorded results; several proofs are short programs inside these files |
 | `logs/` | output of the runs |
-| `proofs/first/` | proof folders of `nuclearva`, `nuclearve` and `nuclearvf`, and the repeats of SCIP-based closures (programs, logs, README) |
+| `proofs/first/` | proof folders of `popdynm50`, `nuclearva`, `nuclearve` and `nuclearvf`, and the repeats of SCIP-based closures (programs, logs, README) |
 | `proofs/second/` | packages of the second session, each with a README, certificates, checks and logs |
 
 Column `solution_source` says whether a solution is the library's point or was found in this project.
@@ -93,7 +93,7 @@ Column `solution_source` says whether a solution is the library's point or was f
     # solutions (primal side), all or selected instances
     python solutions/check_points.py programs/data/minlplib/x_nl/minlplib/nl
     python solutions/check_points.py programs/data/minlplib/x_nl/minlplib/nl waterund27 ex8_1_5
-    # expected for all: 360 of 367 confirmed; seven models exist only as GAMS files and are not read
+    # expected for all: 361 of 368 confirmed; seven models exist only as GAMS files and are not read
     # (blendgap, dosemin2d, fct, waternd_blacksburg, waternd_hanoi, waternd_shamir, worst)
 
     # some bounds that take seconds to minutes
@@ -106,7 +106,9 @@ Column `solution_source` says whether a solution is the library's point or was f
     PYTHONPATH=. python z/chkp.py runs/w2/pc_waterund28_w.pkl 6
     clang++ -O3 -std=c++17 -o ghg ghg.cpp && python ghg2dp.py 3.3e-5 600 4    # ghg_2veh
     cc -O3 -o sonet/part sonet/part.c && python sonet/solve.py sonet22v4      # exhaustive block enumeration
-    cd ../proofs/second/faclay60_70_75_80
+    cd ../proofs/first/popdynm50
+    python pq/prove.py pq/p50f.npz 8                                   # popdynm50: 3743 boxes, ball arithmetic, 8 processes
+    cd ../../second/faclay60_70_75_80
     python work/sdpver2.py 60 certificates/faclay60_cert.npz           # faclay60: certificate with 484,910 cuts
 
 To find the evidence for one instance, look up its row in `results/instances.csv`:
@@ -115,7 +117,7 @@ To find the evidence for one instance, look up its row in `results/instances.csv
 2. `programs` and `command`: the programs that computed the bound and the logged command that recorded it. Run them from `programs/`; programs in `z/` and `pq/` need `PYTHONPATH=.`.
 3. `logs`: the output of the recorded run.
 
-**How much was rerun.** So far 38 closed instances. Column `rerun_from_clean_copy` says `yes` only if the bound was computed again, or its certificate checked again, from a copy of this repository. Everything else is `not yet`: the programs are the ones that were used, but they were written during an exploratory search, are not polished, and some need a path or a compiled helper that you must build first (`programs/*.c`, `programs/*.cpp`). The programs list was traced from the session logs, so it can include helper programs or earlier attempts for the same instance. This holds even more for the improved bounds of open instances, which were traced automatically. The programs for seven open instances of the second session are in `proofs/second/open_instances/`. What they support differs: `elec200` has a certificate with its checker and `telecomsp_nor_sun` multipliers with a verifier in integer arithmetic; the bounds of `space960` and `gabriel09` come from solver runs stopped at a time limit, without a certificate; for `glider400`, `topopt-cantilever_60x40_50` and `topopt-mbb_60x40_50` there are better points but no better bound.
+**How much was rerun.** So far 39 closed instances. Column `rerun_from_clean_copy` says `yes` only if the bound was computed again, or its certificate checked again, from a copy of this repository. Everything else is `not yet`: the programs are the ones that were used, but they were written during an exploratory search, are not polished, and some need a path or a compiled helper that you must build first (`programs/*.c`, `programs/*.cpp`). The programs list was traced from the session logs, so it can include helper programs or earlier attempts for the same instance. This holds even more for the improved bounds of open instances, which were traced automatically. The programs for seven open instances of the second session are in `proofs/second/open_instances/`. What they support differs: `elec200` has a certificate with its checker and `telecomsp_nor_sun` multipliers with a verifier in integer arithmetic; the bounds of `space960` and `gabriel09` come from solver runs stopped at a time limit, without a certificate; for `glider400`, `topopt-cantilever_60x40_50` and `topopt-mbb_60x40_50` there are better points but no better bound.
 
 ## How this was made
 

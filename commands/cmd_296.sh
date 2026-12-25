@@ -1,4 +1,4 @@
-# recorded: popdynm200, popdynm50
+# recorded: popdynm200
 cd .; cat > poprec.py <<'E'
 import sys,re,json
 from ledger import rec

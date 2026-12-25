@@ -2,7 +2,9 @@
 
 ## 25 December 2026
 
-315 of 522 instances closed. New: `mpbp_07` (solver claim, gap 4.5e-5; the published gap was 2.6e-4), with the logs of both runs in `proofs/second/mpbp_07/`.
+316 of 522 instances closed. New: `popdynm50` (lower bound 19744.5853, gap 9.9e-5; the library lists 0), proved with ball arithmetic and confirmed by a second program (`proofs/first/popdynm50/`).
+
+Earlier the same day, 315 closed. New: `mpbp_07` (solver claim, gap 4.5e-5; the published gap was 2.6e-4), with the logs of both runs in `proofs/second/mpbp_07/`.
 
 ## 24 December 2026
 
