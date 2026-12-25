@@ -12,10 +12,10 @@ Baseline: the *best* bound of any solver on the live library pages of 22 Decembe
 
 | | instances |
 |---|---|
-| attempted | 425 of 522 |
-| closed (proved optimal within a relative gap of 1e-4, infeasible or unbounded) | 317 |
-| of these, already closed by at least one solver in the library | 126 |
-| of these, solved before only in the literature, as far as we found | 89 |
+| attempted | 427 of 522 |
+| closed (proved optimal within a relative gap of 1e-4, infeasible or unbounded) | 321 |
+| of these, already closed by at least one solver in the library | 129 |
+| of these, solved before only in the literature, as far as we found | 90 |
 | of these, no earlier proof or claimed solution known to us | 102 |
 | not closed, but best solution or bound known to us improved | 55 |
 
@@ -55,7 +55,7 @@ Most bounds are of class F or S. They are computational results and not formal p
 **Known weak points**
 
 - The 15 closed `mpbp` instances rest on SCIP 10.0.2, which returned a false "infeasible" on one part of `mpbp_07` that contains a verified point (`proofs/second/mpbp/runs/false_infeasible/`). Every part of the other 14 was therefore solved again with widened equations, without a failure. For `mpbp_15` (434 parts) the seeds are 5001 + index for odd parts and 7001 + index for even parts. For `mpbp_36` (341 parts), 66 parts first ran with a program copy that had one extra, unused option; they were repeated with the packaged program, with the same results (`proofs/second/mpbp/runs/modified_mpc/`). The false result disappears in our test case (one box, one seed) when SCIP also relaxes the bounds of fixed variables (`constraints/nonlinear/varboundrelax = b`); the repeats use loosened equations instead. The [SECQUOIA manuscript](https://github.com/SECQUOIA/agent-swarm-research) reports wrong results of SCIP 10 independently, on `waterno2` subproblems. `mpbp_07` itself was closed on 25 December 2026: each of its 615 parts was solved twice with widened equations and different seeds, and neither run declared the part with the best point empty (`proofs/second/mpbp_07/`). Ovalle, Bhatia, Laird and Grossmann ([2026](https://doi.org/10.1021/acs.iecr.5c02853)) had published nearly the same values, with a gap of 2.6e-4.
-- Other closures that rest on SCIP for models with nonlinear equations were solved again in the same way (`proofs/first/rechecks/`). Confirmed: `ex1233`, `pooling_digabel16`, `waternd_blacksburg`, `kall_circlespolygons_c1p5a`, `multiplants_mtg1b`, `pindyck`, `gasprod_sarawak16` and `gasprod_sarawak81`. Not confirmed: `waterund01`. A first run closed it (gap 9.4e-5), but two repeats stopped at gaps of 1.33e-4 and 1.35e-4 (12,000 s), so it is not counted.
+- Other closures that rest on SCIP for models with nonlinear equations were solved again in the same way (`proofs/first/rechecks/`). Confirmed: `ex1233`, `pooling_digabel16`, `waternd_blacksburg`, `kall_circlespolygons_c1p5a`, `multiplants_mtg1b`, `pindyck`, `gasprod_sarawak16` and `gasprod_sarawak81`. Not confirmed: `waterund01`, where two repeats stopped at gaps of 1.33e-4 and 1.35e-4. It is now closed without SCIP (`proofs/first/waterund01_17_18/`).
 - `nuclearva`, `nuclearvb`, `nuclearvc`, `nuclearvd`, `nuclearve` and `nuclearvf` are closed by enumerating all loading patterns, in floating point and **under a condition that is not proved**: every pattern has exactly one equilibrium cycle in the whole region where the reactivities stay positive. The condition is needed for all patterns, also for those whose computed cycle violates the power limit or has a value below the target of the search, because a second, better cycle would otherwise not be excluded. It was tested on 20,000 random patterns per instance with 6 starts each; no second cycle was found. The test follows the fixed-point iteration, so it cannot find a cycle that repels the iteration. Without the condition the instances are open, and the best certified bounds we know of are those of the note named next, not ours.
   - *Credit.* The enumeration, its number of patterns and the condition were described before us in the public repository [SECQUOIA/agent-swarm-research](https://github.com/SECQUOIA/agent-swarm-research) (`minlp-notes/research-20260922/nuclear-global/assessment.md`, 23 September 2026), which estimated the cost and reports that a full run was started and stopped. The best points of `nuclearvb`, `nuclearvd` and `nuclearve` were published there first. Our points of `nuclearva` (-1.0143096) and `nuclearvf` (-1.0249474) are better than the ones published there (-1.0143049 and -1.0245314).
   - *Number of patterns.* That note counts 12!/3! = 79,833,600 patterns, because the models tie the half-weight nodes in the fixed pairs (1,7) and (11,14). For `nuclearva` we enumerated exactly these. For the other five our programs try all three ways to pair these four nodes, 239,500,800 patterns in all, which include theirs.
@@ -73,13 +73,13 @@ If a repeat fails, the instance is taken off the closed list and the change is r
 | folder | contents |
 |---|---|
 | `report/` | the report (PDF and LaTeX) |
-| `results/instances.csv` | one row per instance with a recorded result (423; seven attempted instances left none: `crudeoil_li03`, `crudeoil_li21`, `gabriel10`, `glider100`, `glider200`, `pooling_epa3`, `super3t`; for `cesam2log`, `ex5_3_3`, `wastewater14m2`, `waterund17` and `waterund18` only default SCIP was run, which is not counted as an attempt): library bounds, our bounds, evidence, literature status, method, and where to find its programs, command, logs and solution. Status `open` means not closed in this work: 30 of the 107 open rows are closed in the library, and where `our_dual` is a bound taken from the library, column `method` says so |
-| `solutions/points/` | solutions in MINLPLib `.sol` format, for every closed instance that has one, and for open instances where a better point was found (still missing: `dosemin3d`, `waternd_fosspoly1`, `waternd_modena`), and the library's point for `waterund01` |
+| `results/instances.csv` | one row per instance with a recorded result (423; seven attempted instances left none: `crudeoil_li03`, `crudeoil_li21`, `gabriel10`, `glider100`, `glider200`, `pooling_epa3`, `super3t`; for `cesam2log`, `ex5_3_3` and `wastewater14m2` only default SCIP was run, which is not counted as an attempt): library bounds, our bounds, evidence, literature status, method, and where to find its programs, command, logs and solution. Status `open` means not closed in this work: 30 of the 107 open rows are closed in the library, and where `our_dual` is a bound taken from the library, column `method` says so |
+| `solutions/points/` | solutions in MINLPLib `.sol` format, for every closed instance that has one, and for open instances where a better point was found (still missing: `dosemin3d`, `waternd_fosspoly1`, `waternd_modena`) |
 | `solutions/check_points.py` | evaluates the solutions in the original models with CasADi, independently of our own code |
 | `programs/` | programs of the first session, with the certificates that are stored |
 | `commands/` | the logged shell commands that recorded results; several proofs are short programs inside these files |
 | `logs/` | output of the runs |
-| `proofs/first/` | proof folders of `popdynm50`, `elec200`, `nuclearva`, `nuclearve` and `nuclearvf`, of the bounds for `nuclear14` and `nuclear25` (all versions) and for `mpbp_05`, `mpbp_21` and `mpbp_30`, and the repeats of SCIP-based closures (programs, logs, README) |
+| `proofs/first/` | proof folders of `popdynm50`, `elec200`, `mpbp_05`, `waterund01`, `waterund17`, `waterund18`, `nuclearva`, `nuclearve` and `nuclearvf`, of the bounds for `nuclear14` and `nuclear25` (all versions) and for `mpbp_21` and `mpbp_30`, and the repeats of SCIP-based closures (programs, logs, README) |
 | `proofs/second/` | packages of the second session, each with a README, certificates, checks and logs |
 
 Column `solution_source` says whether a solution is the library's point or was found in this project.
@@ -93,7 +93,7 @@ Column `solution_source` says whether a solution is the library's point or was f
     # solutions (primal side), all or selected instances
     python solutions/check_points.py programs/data/minlplib/x_nl/minlplib/nl
     python solutions/check_points.py programs/data/minlplib/x_nl/minlplib/nl waterund27 ex8_1_5
-    # expected for all: 361 of 368 confirmed; seven models exist only as GAMS files and are not read
+    # expected for all: 363 of 370 confirmed; seven models exist only as GAMS files and are not read
     # (blendgap, dosemin2d, fct, waternd_blacksburg, waternd_hanoi, waternd_shamir, worst)
 
     # some bounds that take seconds to minutes

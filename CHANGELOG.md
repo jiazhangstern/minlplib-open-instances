@@ -2,7 +2,9 @@
 
 ## 25 December 2026
 
-317 of 522 instances closed. New: `elec200` (lower bound 18437.1394, solution 18438.8427, gap 9.2e-5; the exact bound published before left a gap of 1.3e-4). The bound is checked for all triples of points by two programs that share no code, in ordinary double precision (`proofs/first/elec200/`).
+321 of 522 instances closed. New: `mpbp_05` (upper bound 7676.88, solution 7676.156, gap 9.4e-5), which had been solved before in the literature; every part of the proof was settled on two computers (`proofs/first/mpbp_05/`). Also `waterund01`, `waterund17` and `waterund18`, closed before in the library, now by one linear program each with a bound in exact rational arithmetic (`proofs/first/waterund01_17_18/`). `waterund01` had been left out on 24 December because two repeats with SCIP did not confirm it.
+
+Earlier the same day, 317 of 522 instances closed. New: `elec200` (lower bound 18437.1394, solution 18438.8427, gap 9.2e-5; the exact bound published before left a gap of 1.3e-4). The bound is checked for all triples of points by two programs that share no code, in ordinary double precision (`proofs/first/elec200/`).
 
 Better values for instances that stay open: proved lower bounds for `nuclear14`, `nuclear14a`, `nuclear14b` (-1.144597) and `nuclear25`, `nuclear25a`, `nuclear25b` (-1.146290), in `proofs/first/nuclear_storage/`; bounds and solutions for `mpbp_05`, `mpbp_21` and `mpbp_30`, in `proofs/first/mpbp_bounds/`; solutions for `mpbp_33` and for `pooling_sppb2`, `sppb5`, `sppc1` and `sppc3` (all three versions of each).
 

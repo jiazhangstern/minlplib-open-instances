@@ -1,0 +1,6 @@
+"""root LP by interior point with crossover on scaled rows; returns the same tuple as Fast.solve, bound recomputed from the multipliers"""
+from lazy import *
+def ipmroot(s,l,u,tl=300.):
+    A,rl,ru,lo,hi=s.data(l,u); sc=1/np.maximum(np.sqrt(np.asarray(abs(A).max(1).todense()).ravel()),1e-3); As=sp.csr_matrix(sp.diags(sc)@A); h=highspy.Highs(); h.setOptionValue('output_flag',False); h.setOptionValue('threads',1); h.setOptionValue('solver','ipm'); h.setOptionValue('run_crossover','on'); h.setOptionValue('time_limit',tl); lp=highspy.HighsLp(); lp.num_col_=s.n; lp.num_row_=A.shape[0]; lp.col_cost_=s.c; lp.col_lower_=lo; lp.col_upper_=hi; lp.row_lower_=np.where(rl<=-INF,-INF,rl*sc); lp.row_upper_=np.where(ru>=INF,INF,ru*sc); lp.a_matrix_.format_=highspy.MatrixFormat.kRowwise; lp.a_matrix_.start_=As.indptr; lp.a_matrix_.index_=As.indices; lp.a_matrix_.value_=As.data; h.passModel(lp); h.run(); st=h.modelStatusToString(h.getModelStatus()); so=h.getSolution(); y=np.array(so.row_dual)*sc
+    y=np.where((y>0)&(rl<=-INF),0,y); y=np.where((y<0)&(ru>=INF),0,y); r=s.c-A.T@y; v=np.where(y>0,y*np.where(rl<=-INF,0,rl),y*np.where(ru>=INF,0,ru)).sum()+np.where(r>0,r*lo,r*np.where(hi>=INF,2e7,hi)).sum(); b=h.getBasis()
+    return st,v,np.array(so.col_value),r,y,(np.array([int(q) for q in b.col_status],dtype=np.int8),np.array([int(q) for q in b.row_status],dtype=np.int8))

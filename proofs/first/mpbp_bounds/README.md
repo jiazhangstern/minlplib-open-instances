@@ -1,6 +1,6 @@
 # mpbp_05, mpbp_21, mpbp_30: upper bounds and better points (class: solver)
 
-None of the three is closed by this folder.
+None of the three is closed by this folder; the proof that closes `mpbp_05` is in `../mpbp_05/`.
 
 | instance | upper bound | best point |
 |---|---|---|
