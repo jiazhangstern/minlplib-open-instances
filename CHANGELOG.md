@@ -2,7 +2,9 @@
 
 ## 25 December 2026
 
-Better values for instances that stay open; 321 of 522 are closed. Lower bounds for `nuclear14`, `nuclear14a` and `nuclear14b` (-1.142600, `proofs/first/nuclear_storage/`) and `arki0002` (0.871429, before 0, `proofs/first/arki0002/`); upper bound for `mpbp_34` (5060, `proofs/first/mpbp_34/`); solutions for `pooling_sppb2` (-54604.0350) and `pooling_sppc0` (-88113.3483), all three versions of each.
+Upper bound for `mpbp_30` (8290, before 8348.95, `proofs/first/mpbp_30/`); solutions for `pooling_sppc1` (-104095.8354) and `pooling_sppc3` (-127521.6027), all three versions of each. 321 of 522 are closed.
+
+Earlier the same day: Better values for instances that stay open; 321 of 522 are closed. Lower bounds for `nuclear14`, `nuclear14a` and `nuclear14b` (-1.142600, `proofs/first/nuclear_storage/`) and `arki0002` (0.871429, before 0, `proofs/first/arki0002/`); upper bound for `mpbp_34` (5060, `proofs/first/mpbp_34/`); solutions for `pooling_sppb2` (-54604.0350) and `pooling_sppc0` (-88113.3483), all three versions of each.
 
 Earlier the same day, 321 closed. New: `mpbp_05` (upper bound 7676.88, solution 7676.156, gap 9.4e-5), which had been solved before in the literature; every part of the proof was settled on two computers (`proofs/first/mpbp_05/`). Also `waterund01`, `waterund17` and `waterund18`, closed before in the library, now by one linear program each with a bound in exact rational arithmetic (`proofs/first/waterund01_17_18/`). `waterund01` had been left out on 24 December because two repeats with SCIP did not confirm it.
 
