@@ -29,6 +29,7 @@ for c in sorted(keep,key=len,reverse=True):
 # hand the pieces to the same block builder as pf2.sdp
 src=inspect.getsource(pf2.sdp); a=src.index('    for c in mx:\n        c=sorted(c)'); exec('def blocks(K,mx):\n'+src[a:]); mc=blocks(K,[frozenset(c) for c in ks]) if MB>2 else soc(K); lo,hi=tighten(K); print('pieces',len(ks),'largest',mc,'psd blocks',len(K.psd),'variables',K.n,'%.0fs'%(time.time()-t),flush=True)
 import os
+assert not os.path.exists('runs/sdpt_%s_%d%s.pkl'%(nm,MB,os.environ.get('TAG',''))),'result file exists: choose another TAG'
 if os.environ.get('REG'):
     import mom2; lo,hi=list(lo),list(hi); mom2.strengthen(K,lo,hi,[set(map(int,q.split(','))) for q in os.environ['REG'].split('/')]); lo,hi=np.array(lo),np.array(hi); relax3=mom2.relax4; check2=mom2.check4; import repair as _rp; _rp.check2=mom2.check4
 E_=json.loads(os.environ.get('SET','{}')); OS_=float(os.environ.get('OSC','1')); st,val,y,lam,Zs,xs=relax3(K,lo,hi,verbose='VERB' in os.environ,tl=TL,OPT=E_,OS=OS_); print('settings',E_,OS_); lb0=check2(K,lo,hi,y,lam,Zs); import pickle; pickle.dump((y,lam,Zs,xs),open('runs/sdpt_%s_%d%s.pkl'%(nm,MB,os.environ.get('TAG','')),'wb')); from repair import repair; lb,y=repair(K,lo,hi,y,lam,Zs,xs,log=True); print('before repair',lb0); r=json.load(open('results/%s.json'%nm)); ub=r.get('best_primal')

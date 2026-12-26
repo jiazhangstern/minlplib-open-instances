@@ -2,7 +2,13 @@
 
 ## 26 December 2026
 
-325 of 522 instances closed.
+326 of 522 instances closed.
+
+New: `elec100` (lower bound 4447.9113, solution 4448.3506, gap 9.88e-5; before 4447.0863). The library page already lists a solver bound that closes it, so it is counted with the instances closed before in the library; the certificate here can be checked by anyone (`proofs/first/elec100/`).
+
+Better solutions for instances that stay open: `mpbp_33` (7994.6823, before 7992.5514) and, in all three versions, `pooling_sppb5` (-60687.7574, before -60685.3076).
+
+Earlier the same day, 325 closed.
 
 New: `elec50` (lower bound 1055.0817, gap 9.54e-5; before 1054.6988). The library page already lists a LINDO bound equal to the best value, so it is counted with the instances closed before in the library; the certificate here can be checked by anyone (`proofs/first/elec50/`). Better bound of the same kind for `elec25` (243.742927, before 243.5733; gap 2.86e-4, stays open).
 
