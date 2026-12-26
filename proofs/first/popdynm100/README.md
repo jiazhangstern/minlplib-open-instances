@@ -53,7 +53,7 @@ From this folder:
 
 1. **Proof.** All pieces of all nine cases are proved, on two computers (`logs/prove_*.log`: second computer, from a fresh copy of this folder).
 2. **Completeness.** `logs/complete.txt`.
-3. **Second check.** All in ball arithmetic, but only on a sample of the boxes (`logs/second_*.log`); no failure. A full run would take days of processor time.
+3. **Second check.** All in ball arithmetic, but only on a sample of the boxes (`logs/second_*.log`); no failure. On the first computer another program for this check confirmed all of the 198 boxes it sampled. A full run would take days of processor time.
 4. **Original model.** For 36 random choices of the rates, four in each case, the original file is solved for the counts. Its objective equals the bound plus the sum of the eight expressions up to a relative error of about 1e-13, and every expression is positive (`logs/e2e.log`). This is a numerical test of the reduction, not a proof.
 5. **Controls.** With v above the best known value, or with one observation changed by 2%, the program rejects the certificate (`logs/control_first_machine.txt`).
 
