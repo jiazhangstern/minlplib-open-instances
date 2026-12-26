@@ -2,7 +2,9 @@
 
 ## 25 December 2026
 
-Upper bound for `mpbp_30` (8290, before 8348.95, `proofs/first/mpbp_30/`); solutions for `pooling_sppc1` (-104095.8354) and `pooling_sppc3` (-127521.6027), all three versions of each. 321 of 522 are closed.
+322 of 522 instances closed. New: `popdynm100` (lower bound 19744.5686, gap 9.93e-5; the library lists 0), proved in nine cases with ball arithmetic on two computers (`proofs/first/popdynm100/`). Better solutions for `mpbp_33` (7989.5823) and `pooling_sppc0` (-88124.6355, all three versions).
+
+Earlier the same day, 321 closed: upper bound for `mpbp_30` (8290, before 8348.95, `proofs/first/mpbp_30/`); solutions for `pooling_sppc1` (-104095.8354) and `pooling_sppc3` (-127521.6027), all three versions of each. 321 of 522 are closed.
 
 Earlier the same day: Better values for instances that stay open; 321 of 522 are closed. Lower bounds for `nuclear14`, `nuclear14a` and `nuclear14b` (-1.142600, `proofs/first/nuclear_storage/`) and `arki0002` (0.871429, before 0, `proofs/first/arki0002/`); upper bound for `mpbp_34` (5060, `proofs/first/mpbp_34/`); solutions for `pooling_sppb2` (-54604.0350) and `pooling_sppc0` (-88113.3483), all three versions of each.
 
