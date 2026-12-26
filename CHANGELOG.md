@@ -2,7 +2,7 @@
 
 ## 25 December 2026
 
-322 of 522 instances closed. New: `popdynm100` (lower bound 19744.5686, gap 9.93e-5; the library lists 0), proved in nine cases with ball arithmetic on two computers (`proofs/first/popdynm100/`). Better solutions for `mpbp_33` (7992.5514) and, in all three versions each, `pooling_sppc0` (-88124.6355) and `pooling_sppc3` (-128011.8597).
+322 of 522 instances closed. New: `popdynm100` (lower bound 19744.5686, gap 9.93e-5; the library lists 0), proved in nine cases with ball arithmetic on two computers (`proofs/first/popdynm100/`). Upper bound for `mpbp_33` (8040, before 8111.67, `proofs/first/mpbp_33/`). Better solutions for `mpbp_33` (7992.5514) and, in all three versions each, `pooling_sppc0` (-88124.6355) and `pooling_sppc3` (-128011.8597).
 
 Earlier the same day, 321 closed: upper bound for `mpbp_30` (8290, before 8348.95, `proofs/first/mpbp_30/`); solutions for `pooling_sppc1` (-104095.8354) and `pooling_sppc3` (-127521.6027), all three versions of each. 321 of 522 are closed.
 
