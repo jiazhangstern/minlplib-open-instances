@@ -2,7 +2,11 @@
 
 ## 26 December 2026
 
-324 of 522 instances closed.
+325 of 522 instances closed.
+
+New: `elec50` (lower bound 1055.0817, gap 9.54e-5; before 1054.6988). The library page already lists a LINDO bound equal to the best value, so it is counted with the instances closed before in the library; the certificate here can be checked by anyone (`proofs/first/elec50/`). Better bound of the same kind for `elec25` (243.742927, before 243.5733; gap 2.86e-4, stays open).
+
+Earlier the same day, 324 closed.
 
 **Correction.** `ex8_3_2`, `ex8_3_3`, `ex8_3_4`, `ex8_3_5` and `ex8_3_9` were listed here with no earlier proof found. A. Alviz-Meza had published proofs for them a few hours before this repository became public ([doi 10.5281/zenodo.25612325](https://doi.org/10.5281/zenodo.25612325), 24 December 2026; preprint, not peer reviewed, not checked by us). The five instances now carry the label S and cite the preprint. The same preprint is added as a source for `ex8_3_7` and, in version 1.3, for `ex8_3_8`, which stays open in this work. The author's name is corrected from "J. Alviz-Meza" to "A. Alviz-Meza" in the sources of other instances. The number of closed instances with no earlier proof or claimed solution known to us falls by five for this reason. Thanks to A. Alviz-Meza for pointing this out (issue 1).
 
