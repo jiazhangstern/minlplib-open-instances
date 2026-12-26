@@ -1,0 +1,68 @@
+Running HiGHS 1.16.1 (git hash: ae2dc9e): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+MIP has 6564 rows; 2803 cols; 20206 nonzeros; 866 integer variables (827 binary)
+Coefficient ranges:
+  Matrix  [1e+00, 1e+02]
+  Cost    [2e+00, 7e+01]
+  Bound   [4e+00, 2e+02] (continuous)
+  Bound   [1e+00, 1e+00] (non-continuous)
+  RHS     [1e-03, 1e+04]
+Presolving model
+6564 rows, 2803 cols, 20206 nonzeros 0s
+4793 rows, 2224 cols, 16791 nonzeros 0s
+4285 rows, 1963 cols, 15461 nonzeros 0s
+Presolve reductions: rows 4285(-2279); columns 1963(-840); nonzeros 15461(-4745) 
+
+Solving MIP model with:
+   4285 rows
+   1963 cols (651 binary, 0 integer, 0 implied int., 1312 continuous, 0 domain fixed)
+   15461 nonzeros
+   Thread count: 10 available cores, 10 logical processors, using up to 1 workers across 1 threads.
+
+Src: B => Branching; C => Central rounding; F => Feasibility pump; H => Heuristic;
+     I => Shifting; J => Feasibility jump; L => Sub-MIP; P => Empty MIP; R => Randomized rounding;
+     S => Solve LP; T => Evaluate node; U => Unbounded; X => User solution; Y => HiGHS solution;
+     Z => ZI Round; l => Trivial lower; p => Trivial point; u => Trivial upper; z => Trivial zero
+
+        Nodes      |    B&B Tree     |            Objective Bounds              |  Dynamic Constraints |       Work      
+Src  Proc. InQueue |  Leaves   Expl. | BestBound       BestSol              Gap |   Cuts   InLp Confl. | LpIters     Time
+
+         0       0         0   0.00%   183222.3675     -inf                 inf        0      0      0         0     0.1s
+         0       0         0   0.00%   13036.955433    -inf                 inf        0      0      7      4249     0.4s
+         0       0         0   0.00%   12790.378179    -inf                 inf     5276    383    436     31186     5.4s
+         0       0         0   0.00%   12790.229932    -inf                 inf     5057    174    556    110658    14.6s
+
+Symmetry detection completed in 0.0s
+No symmetry present
+
+        23       0         2   3.13%   12790.229932    -inf                 inf     4239    174    565    152131    19.8s
+        90       0        31  29.69%   12790.229932    -inf                 inf     4270    174    694    196907    24.9s
+       110       0        41  53.12%   12790.023999    -inf                 inf     5013    483    725    243974    30.8s
+       136       0        55  93.75%   12790.023999    -inf                 inf     5030    483    787    288448    36.2s
+       145       0        60 100.00%   -inf            -inf                 inf     5035    483    798    306812    38.5s
+
+Solving report
+  Status            Infeasible
+  Primal bound      -inf
+  Dual bound        -inf
+  Gap               0% (tolerance: 0.002%)
+  P-D integral      38.54
+  Solution status   -
+  Timing            38.54
+                    0.37 (Presolve)
+                        MIP    time [calls] = 0.06 [1]
+                        subMIP time [calls] = 0.31 [17]
+                    38.17 (Solve)
+                        MIP    time [calls] = 30.77 [1]
+                        subMIP time [calls] = 7.40 [16]
+                    0.00 (Postsolve)
+                        MIP    time [calls] = 0.00 [1]
+                        subMIP time [calls] = 0.00 [17]
+  Max sub-MIP depth 8
+  Nodes             145
+  Repair LPs        0
+  LP iterations     306812
+                    48445 (strong br.)
+                    39957 (separation)
+                    78874 (heuristics)
+RESULT mpbp_21 m4.35;0; ['v', 'cut=12571', 'th=1e-3', 'T:72:72'] seed 9105 cols 2803 rows 6563 Infeasible obj inf bound -inf nodes 145 39s

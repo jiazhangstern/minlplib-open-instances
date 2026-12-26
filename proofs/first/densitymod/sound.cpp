@@ -1,0 +1,19 @@
+// checks of the certificate used by tree.cpp.   ./sound SEED N
+// 1. real configurations (best point, random ones, and random ones improved by exchanges): for random subsets of their own decisions, the certified bound never exceeds the true misfit (LP multipliers and random multipliers).
+// 2. control: following the branches that contain the best point with a target above its value never ends in a certified cut; with a target just below its value the same leaf is cut only at a complete assignment.
+#include "lp.h"
+#include <random>
+#include <string>
+double W,F[105]; double Bt[384][112];
+void load(){ FILE*f=fopen("dm.bin","rb"); if(!f) exit(1); static double b[105][384]; if(fread(&W,8,1,f)!=1||fread(F,8,105,f)!=105||fread(b,8,105*384,f)!=105*384) exit(2); fclose(f); memset(Bt,0,sizeof Bt); for(int i=0;i<105;i++) for(int p=0;p<384;p++) Bt[p][i]=Bi[i][p]=b[i][p]; }
+double value(const double*rho,double*x){ double v=0; for(int i=0;i<R;i++){ x[i]=0; for(int p=0;p<K;p++) x[i]+=rho[p]*Bt[p][i]; v+=W*fabs(F[i]-fabs(x[i])); } return v; }
+int main(int ac,char**av){ load(); LP::perturb(1e-7,777); mt19937 g(atoi(av[1])); int N=atoi(av[2]); auto U=[&]{ return g()/4294967296.; }; LP*L=(LP*)aligned_alloc(64,(sizeof(LP)+63)/64*64); double best[K]; FILE*f=fopen("best.txt","r"); int z; for(int i=0;i<R;i++) if(fscanf(f,"%d",&z)!=1) return 3; for(int p=0;p<K;p++) if(fscanf(f,"%lf",best+p)!=1) return 3; fclose(f);
+ long bad=0,badr=0; double tight=1e9,tr=1e9; int full=0; for(int k=0;k<N;k++){ double rho[K],x[R]; memcpy(rho,best,sizeof rho); int ty=k%3; if(ty>0){ shuffle(rho,rho+K,g); if(U()<.3) for(int p=0;p<K;p++) if(rho[p]>0&&U()<.1) rho[p]=0; double v=value(rho,x); for(int t=0;t<(ty==2?20000:0);t++){ int a=g()%K,b=g()%K; if(rho[a]==rho[b]) continue; swap(rho[a],rho[b]); double y[R]; double c=rho[a]-rho[b],w=0; for(int i=0;i<R;i++){ y[i]=x[i]+c*(Bt[a][i]-Bt[b][i]); w+=W*fabs(F[i]-fabs(y[i])); } if(w<v){ v=w; memcpy(x,y,sizeof x); } else swap(rho[a],rho[b]); } }
+  double v=value(rho,x); L->init(); double ps=U(),pp=U()*U(); if(k%7==0) ps=1; if(k%14==0) pp=1; for(int i=0;i<R;i++) if(U()<ps) L->sign(i,x[i]>=0?1:-1); for(int p=0;p<K;p++) for(int q=0;q<3;q++){ bool on=q==0?rho[p]>=.75:q==1?rho[p]>=.875:rho[p]>=1; if(U()<pp) L->fixv(q*K+p,on?1:-1); }
+  int r=L->solve(1e9,20000); double y[MP]; L->duals(y); double c=certify(y,L->sg,L->st); if(c>v+1e-12) bad++; tight=min(tight,v-c); if(ps==1&&pp==1){ full++; if(fabs(v-c)>1e-6) printf("complete assignment: value %.9f certified %.9f status %d\n",v,c,r); }
+  for(int t=0;t<20;t++){ double s=pow(10,-3*U()); for(int i=0;i<R;i++) y[i]=t<10? L->sg[i]*W*(t<5?1:s*U()) : (2*U()-1)*W*3; c=certify(y,L->sg,L->st); if(c>v+1e-12) badr++; tr=min(tr,v-c); } }
+ printf("%d configurations: certified bound above the true misfit: %ld (LP multipliers), %ld (other multipliers); smallest slack %.3g, %.3g; complete assignments %d\n",N,bad,badr,tight,tr,full);
+ // control
+ for(double tau:{.0610,.0608}){ int cutc=0,pt=0,cuti=0; for(int k=0;k<60;k++){ double x[R]; double v=value(best,x); L->init(); vector<int> o; for(int i=0;i<R;i++) o.push_back(i); shuffle(o.begin(),o.end(),g); vector<int> o2; for(int j=0;j<K;j++) o2.push_back(R+j); for(int j=K;j<NS;j++) o2.push_back(R+j); shuffle(o2.begin(),o2.end(),g); o.insert(o.end(),o2.begin(),o2.end()); if(k%2) shuffle(o.begin(),o.end(),g); size_t t=0; int r=0; for(;t<o.size();t++){ int j=o[t]; if(j<R) L->sign(j,x[j]>=0?1:-1); else { int q=(j-R)/K,p=(j-R)%K; bool on=q==0?best[p]>=.75:q==1?best[p]>=.875:best[p]>=1; L->fixv(j-R,on?1:-1); } if(t%8==0||t+30>o.size()){ r=L->solve(tau,20000); if(r==1) break; } } if(t>=o.size()) pt++; else if(tau<v) cutc++; else cuti++; }
+  printf("target %.4f (best point %.10f): paths to the best point that were cut %d, not cut %d, cut although the point is better than the target (must be 0): %d\n",tau,.06090983066762152,cutc,pt,cuti); }
+}

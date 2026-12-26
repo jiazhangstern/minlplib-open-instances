@@ -1,0 +1,86 @@
+Running HiGHS 1.16.1 (git hash: ae2dc9e): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+MIP has 6564 rows; 2803 cols; 20206 nonzeros; 866 integer variables (827 binary)
+Coefficient ranges:
+  Matrix  [1e+00, 1e+02]
+  Cost    [2e+00, 7e+01]
+  Bound   [4e+00, 2e+02] (continuous)
+  Bound   [1e+00, 1e+00] (non-continuous)
+  RHS     [1e-03, 1e+04]
+Presolving model
+6564 rows, 2803 cols, 20206 nonzeros 0s
+4793 rows, 2224 cols, 16791 nonzeros 0s
+4285 rows, 1963 cols, 15461 nonzeros 0s
+Presolve reductions: rows 4285(-2279); columns 1963(-840); nonzeros 15461(-4745) 
+
+Solving MIP model with:
+   4285 rows
+   1963 cols (651 binary, 0 integer, 0 implied int., 1312 continuous, 0 domain fixed)
+   15461 nonzeros
+   Thread count: 10 available cores, 10 logical processors, using up to 1 workers across 1 threads.
+
+Src: B => Branching; C => Central rounding; F => Feasibility pump; H => Heuristic;
+     I => Shifting; J => Feasibility jump; L => Sub-MIP; P => Empty MIP; R => Randomized rounding;
+     S => Solve LP; T => Evaluate node; U => Unbounded; X => User solution; Y => HiGHS solution;
+     Z => ZI Round; l => Trivial lower; p => Trivial point; u => Trivial upper; z => Trivial zero
+
+        Nodes      |    B&B Tree     |            Objective Bounds              |  Dynamic Constraints |       Work      
+Src  Proc. InQueue |  Leaves   Expl. | BestBound       BestSol              Gap |   Cuts   InLp Confl. | LpIters     Time
+
+         0       0         0   0.00%   183222.3675     -inf                 inf        0      0      0         0     0.1s
+         0       0         0   0.00%   13217.855433    -inf                 inf        0      0      7      5089     0.4s
+         0       0         0   0.00%   12990.714089    -inf                 inf     4878    352    486     31797     5.5s
+         0       0         0   0.00%   12989.598418    -inf                 inf     3826    201    662    131843    17.7s
+
+Symmetry detection completed in 0.0s
+No symmetry present
+
+        31       0         2   0.00%   12989.598418    -inf                 inf     3169    201    666    173870    22.7s
+       104      12        40   6.26%   12989.598418    -inf                 inf     3580    309    914    226065    37.4s
+       203      25        75  12.33%   12981.51467     -inf                 inf     4464    491   1062    348213    44.2s
+       256      25        96  15.27%   12981.51467     -inf                 inf     4486    491   1228    389592    49.4s
+       272      18       108  31.08%   12981.51467     -inf                 inf     6529    521   1318    431795    54.9s
+       313      18       128  46.63%   12981.51467     -inf                 inf     6551    521   1416    473877    60.1s
+       362      18       150  46.70%   12981.51467     -inf                 inf     6575    521   1602    517390    65.5s
+       377      17       156  49.84%   12981.51467     -inf                 inf     7876    647   1625    555498    70.9s
+       426      17       177  58.82%   12981.51467     -inf                 inf     7900    647   1708    595333    76.1s
+       467      17       192  62.05%   12981.51467     -inf                 inf     7914    647   1766    636149    81.3s
+       527      22       214  62.16%   12895.856053    -inf                 inf     8927    484   1879    672753    86.4s
+       580      27       239  65.13%   12895.856053    -inf                 inf     9516    393   2037    709853    91.4s
+       621      26       255  66.71%   12895.856053    -inf                 inf     9825    522   2132    750001    96.9s
+       654      24       275  71.79%   12895.856053    -inf                 inf     9927    560   2319    791968   102.5s
+       677      19       289  76.21%   12895.856053    -inf                 inf    10140    534   2414    826872   107.7s
+       699       9       303  87.61%   12876.263999    -inf                 inf    10450    523   2488    866502   113.0s
+
+        Nodes      |    B&B Tree     |            Objective Bounds              |  Dynamic Constraints |       Work      
+Src  Proc. InQueue |  Leaves   Expl. | BestBound       BestSol              Gap |   Cuts   InLp Confl. | LpIters     Time
+
+       741       8       326  93.84%   12874.376385    -inf                 inf    10379    330   2592    903819   118.2s
+       784       4       348  95.62%   12874.376385    -inf                 inf     9719    400   2691    942864   123.3s
+       792       0       353 100.00%   -inf            -inf                 inf     9948    338   2706    960038   125.6s
+
+Solving report
+  Status            Infeasible
+  Primal bound      -inf
+  Dual bound        -inf
+  Gap               0% (tolerance: 0.002%)
+  P-D integral      125.56
+  Solution status   -
+  Timing            125.56
+                    0.83 (Presolve)
+                        MIP    time [calls] = 0.05 [1]
+                        subMIP time [calls] = 0.78 [39]
+                    124.73 (Solve)
+                        MIP    time [calls] = 107.59 [1]
+                        subMIP time [calls] = 17.14 [34]
+                    0.00 (Postsolve)
+                        MIP    time [calls] = 0.00 [1]
+                        subMIP time [calls] = 0.00 [39]
+  Max sub-MIP depth 8
+  Nodes             792
+  Repair LPs        0
+  LP iterations     960038
+                    111434 (strong br.)
+                    89783 (separation)
+                    164721 (heuristics)
+RESULT mpbp_21 m4.35;0; ['v', 'cut=12571', 'th=1e-3', 'T:66:66'] seed 9111 cols 2803 rows 6563 Infeasible obj inf bound -inf nodes 792 126s

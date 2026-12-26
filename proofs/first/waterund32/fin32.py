@@ -1,0 +1,3 @@
+"""python fin32.py from to : copies a tree of open pieces to a new file with a lower cost limit (env FAC), so that every open piece can be closed by one LP (z/pwq.py)"""
+import sys,shutil,os; sys.path.insert(0,'z'); from shv import *
+a,b=sys.argv[1:3]; f=lambda t:'runs/w2/pc_waterund32%s.pkl'%t; F=Oc('waterund32',{}); S=pickle.load(open(f(a),'rb')); v=min(z[5] for z in S['todo']); assert v>F.lim*(1+1e-6),(v,F.lim); assert F.lim<S['lim']; print('limit',S['lim'],'->',F.lim,'lowest open piece',v,'pieces',len(S['todo'])); S['lim']=F.lim; S['fac']=FAC; pickle.dump(S,open(f(b),'wb')); shutil.copytree(f(a)[:-4]+'_ev',f(b)[:-4]+'_ev',dirs_exist_ok=True)

@@ -1,5 +1,15 @@
 # Changelog
 
+## 26 December 2026
+
+324 of 522 instances closed.
+
+**Correction.** `ex8_3_2`, `ex8_3_3`, `ex8_3_4`, `ex8_3_5` and `ex8_3_9` were listed here with no earlier proof found. A. Alviz-Meza had published proofs for them a few hours before this repository became public ([doi 10.5281/zenodo.25612325](https://doi.org/10.5281/zenodo.25612325), 24 December 2026; preprint, not peer reviewed, not checked by us). The five instances now carry the label S and cite the preprint. The same preprint is added as a source for `ex8_3_7` and, in version 1.3, for `ex8_3_8`, which stays open in this work. The author's name is corrected from "J. Alviz-Meza" to "A. Alviz-Meza" in the sources of other instances. The number of closed instances with no earlier proof or claimed solution known to us falls by five for this reason. Thanks to A. Alviz-Meza for pointing this out (issue 1).
+
+New: `popdynm200` (lower bound 19744.5696, gap 9.93e-5; the library lists 0), proved in nine cases with ball arithmetic on two computers (`proofs/first/popdynm200/`), and `ex8_3_7` (gap 9.0e-5), solved before in the preprint named above, here with another proof (`proofs/first/ex8_3_7/`).
+
+Better bounds for instances that stay open: `waterund32` (618.90, before 579.93), `space960` (7,555,000, before 6,945,000), `densitymod` (0.03, before 0), `topopt-mbb_60x40_50` (10.561257, library 10.199005), `topopt-cantilever_60x40_50` (9.127777, library 8.887800) and `mpbp_21` (12571, before 12603.68). Each has a folder in `proofs/first/`. Better solution for `pooling_sppc3` in all three versions (-128022.2702).
+
 ## 25 December 2026
 
 322 of 522 instances closed. New: `popdynm100` (lower bound 19744.5686, gap 9.93e-5; the library lists 0), proved in nine cases with ball arithmetic on two computers (`proofs/first/popdynm100/`). Upper bound for `mpbp_33` (8040, before 8111.67, `proofs/first/mpbp_33/`). Better solutions for `mpbp_33` (7992.5514) and, in all three versions each, `pooling_sppc0` (-88124.6355) and `pooling_sppc3` (-128011.8597).
