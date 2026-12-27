@@ -1,5 +1,13 @@
 # Changelog
 
+## 27 December 2026
+
+328 of 522 instances closed.
+
+New: `glider200` (distance at most 2421030.214 m, best solution 2420803.457 m, gap 9.37e-5; before only a solver bound of 3.4e11). No earlier proof known to us (`proofs/first/glider/`).
+
+Better bounds for instances that stay open: `dosemin3d` (0.3, before 0; gap 2.1 %; `proofs/first/dosemin3d/`) and `waterund32` (621.08, before 618.9; D. Rybin's web article claims a smaller gap, see the entry of 26 December). Better solution for `gabriel10` (238.22, before 238.137062).
+
 ## 26 December 2026
 
 327 of 522 instances closed.

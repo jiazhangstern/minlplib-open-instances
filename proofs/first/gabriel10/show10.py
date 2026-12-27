@@ -7,7 +7,7 @@ def names():
     for f,o in own.items():
         a=[q for q in o if q[2]>0]; b=[q for q in o if q[2]<0]; r=[r for r in g.nodes if f in r[1]]
         if a and b: N[f]=('T%d>T%d'%(a[0][0],b[0][0]),o[0][1])
-        elif a: N[f]=('T%d>D%d'%(a[0][0],1 if (D[f][0][0]>=79)==False else 2),o[0][1])
+        elif a: N[f]=('T%d>D%d'%(a[0][0],1 if (D[f][0][0]>=81)==False else 2),o[0][1])
         else: up=[x[4][f] for x in r][0]; N[f]=('S%d>T%d'%(g.ci[up[1]],b[0][0]),o[0][1])
     return N
 def swi():

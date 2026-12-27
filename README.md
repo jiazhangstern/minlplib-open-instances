@@ -13,10 +13,10 @@ Baseline: the *best* bound of any solver on the live library pages of 22 Decembe
 | | instances |
 |---|---|
 | attempted | 427 of 522 |
-| closed (proved optimal within a relative gap of 1e-4, infeasible or unbounded) | 327 |
+| closed (proved optimal within a relative gap of 1e-4, infeasible or unbounded) | 328 |
 | of these, already closed by at least one solver in the library | 131 |
 | of these, solved before only in the literature, as far as we found | 96 |
-| of these, no earlier proof or claimed solution known to us | 100 |
+| of these, no earlier proof or claimed solution known to us | 101 |
 | not closed, but best solution or bound known to us improved (for 3 of them there are outside claims of better values that we could not check, code C below) | 58 |
 
 "No earlier proof known to us" means that a search for each instance found none. It is not a claim that none exists. Corrections are welcome: please open an issue.
@@ -73,7 +73,7 @@ If a repeat fails, the instance is taken off the closed list and the change is r
 | folder | contents |
 |---|---|
 | `report/` | the report (PDF and LaTeX) |
-| `results/instances.csv` | one row per instance with a recorded result (425; five attempted instances left none: `crudeoil_li03`, `crudeoil_li21`, `gabriel10`, `glider200`, `pooling_epa3`; for `cesam2log`, `ex5_3_3` and `wastewater14m2` only default SCIP was run, which is not counted as an attempt): library bounds, our bounds, evidence, literature status, method, and where to find its programs, command, logs and solution. Status `open` means not closed in this work: 28 of the 98 open rows are closed in the library, and where `our_dual` is a bound taken from the library, column `method` says so |
+| `results/instances.csv` | one row per instance with a recorded result (427; three attempted instances left none: `crudeoil_li03`, `crudeoil_li21`, `pooling_epa3`; for `cesam2log`, `ex5_3_3` and `wastewater14m2` only default SCIP was run, which is not counted as an attempt): library bounds, our bounds, evidence, literature status, method, and where to find its programs, command, logs and solution. Status `open` means not closed in this work: 28 of the 99 open rows are closed in the library, and where `our_dual` is a bound taken from the library, column `method` says so |
 | `solutions/points/` | solutions in MINLPLib `.sol` format, for every closed instance that has one, and for open instances where a better point was found (still missing: `dosemin3d`, `waternd_fosspoly1`, `waternd_modena`) |
 | `solutions/check_points.py` | evaluates the solutions in the original models with CasADi, independently of our own code |
 | `programs/` | programs of the first session, with the certificates that are stored |

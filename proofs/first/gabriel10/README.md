@@ -1,6 +1,6 @@
-# gabriel10 (max): bound 238.818001, point 238.137062
+# gabriel10 (max): bound 238.818001, point 238.22
 
-Not closed: gap 0.29 %. Published values: point 236.84, bound 239.2849144. No earlier proof known to us.
+Not closed: gap 0.25 %. Published values: point 236.84, bound 239.2849144. No earlier proof known to us.
 
 ## The model
 16 blend tanks over 20 periods (320 states), 3 supply tanks, 2 demand tanks, 3 direct lines from supply to demand, 10 qualities. Every flow has a switch (binary with a cost). For a state `s` (tank, period) the file has a balance `I_s = I_s' + sum(in) - sum(out)` and, for each quality `k`, the same balance with every flow multiplied by the quality of its origin. A tank may not receive and send in the same period, and a delivery to a demand needs the quality of the tank to be within limits.
@@ -27,7 +27,7 @@ What `facts10.py` checks from the `.nl` file: the match of quality and balance r
 `points10.py` writes known feasible points in the columns of the relaxation: all rows hold (at most 1.1e-9, the violation of the point itself), and the value is the same, or larger where unused switches were on.
 
 ## The bound from the duals
-For any `y`: `c x = y'Ax + (c - A'y) x <= sum_i max(y_i lo_i, y_i hi_i) + sum_j max(r_j l_j, r_j u_j)`. Every column has finite bounds, so every `y` gives a valid bound; the solver need not be trusted. `dual.py` evaluates this with a margin for the rounding of `r` and of the sums (floating point with error bounds, not exact arithmetic). The file `.mps` is written with 15 digits. Evidence class F: floating point with an allowance for rounding, not exact arithmetic. The recorded value is rounded up from 238.81800004. Control: with all duals zero the bound is 8274.5, with duals disturbed by 1 % at least 270; a value below the optimum of the relaxation (238.8179995) cannot come out, and the best point lies 0.68 below it.
+For any `y`: `c x = y'Ax + (c - A'y) x <= sum_i max(y_i lo_i, y_i hi_i) + sum_j max(r_j l_j, r_j u_j)`. Every column has finite bounds, so every `y` gives a valid bound; the solver need not be trusted. `dual.py` evaluates this with a margin for the rounding of `r` and of the sums (floating point with error bounds, not exact arithmetic). The file `.mps` is written with 15 digits. Evidence class F: floating point with an allowance for rounding, not exact arithmetic. The recorded value is rounded up from 238.81800004. Control: with all duals zero the bound is 8274.5, with duals disturbed by 1 % at least 270; a value below the optimum of the relaxation (238.8179995) cannot come out, and the best point lies 0.60 below it.
 
 ## Commands
 Run `get_data.py` in the main folder first. Then, in this folder (Python with numpy, scipy, pandas, highspy and pyscipopt; the checks take about a minute). The `.mps` file has 103 MB and is not stored.
@@ -46,6 +46,6 @@ python dual.py g10.mps new_dual.npz                      # optional: solves the 
 Expected: 0 exceptions, `SAFE BOUND 238.81800004...`, no violation above 1.1e-9.
 
 ## The point
-A tank that never delivers needs no quality at all. `cls.py SECONDS 13` solves the flow model (all rows without qualities, `flow.py`, HiGHS) with deliveries from tank 13 only; `sim.py` computes the true contents (two deliveries missed a limit by 0.04); `exact.py` lets SCIP repair the plan with the contents of tank 13 modelled exactly and gives 238.137062 after 130 s. These programs were run from a working folder and contain its paths (`../gab`, `work`); they are here as a record and are not needed for the checks.
+A tank that never delivers needs no quality at all. `cls.py SECONDS 13` solves the flow model (all rows without qualities, `flow.py`, HiGHS) with deliveries from tank 13 only; `sim.py` computes the true contents (two deliveries missed a limit by 0.04); `exact.py` lets SCIP repair the plan with the contents of tank 13 modelled exactly and gives 238.137062 after 130 s. `cm.py 420 1 1 13` then gave 238.22: flow model with integer counters for the number of lots (`lots.py`) and the envelopes of the component flows for tank 13 only; the true contents meet every limit, so the point is feasible as it is (violation 4e-16). These programs were run from a working folder and contain its paths (`../gab`, `work`); they are here as a record and are not needed for the checks.
 
 `benders.py`, `joint.py`: experiments that combine the relaxation with integrality (238.753 as a linear relaxation, about 238.758 with branching; solver, not recorded).
