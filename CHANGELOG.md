@@ -2,7 +2,19 @@
 
 ## 27 December 2026
 
-328 of 522 instances closed.
+333 of 522 instances closed.
+
+New, no earlier proof known to us:
+
+- `pooling_sppb5pq`, `pooling_sppb5stp`, `pooling_sppb5tp` (three versions of one problem): lower bound -60693.9747, best solution -60687.90655, gap 9.99895e-5, so only just within our tolerance of 1e-4 (`proofs/first/pooling_sppb5/`). The check bounds all rounding errors.
+- `dosemin3d`: lower bound 0.306225, best solution 0.306255, gap 9.80e-5 (`proofs/first/dosemin3d/`). A second program checked the cover, the tightest pieces and a sample of the others, not all pieces.
+- `mpbp_33`: upper bound 7995.46, best solution 7994.6823, gap 9.73e-5 (`proofs/first/mpbp_33/`), by a solver in floating-point arithmetic, done twice with different random seeds.
+
+Better solution for `pooling_sppb2pq`, `pooling_sppb2stp` and `pooling_sppb2tp`, which stay open: -54652.97263, before -54604.03503.
+
+Better solutions for three packing instances, which stay open: `kall_circlespolygons_c1p5b` 3.767013 (before 3.769606), `kall_circlespolygons_c1p6a` 3.521334 (before 3.743965), `kall_ellipsoids_tc05a` 38.335347 (before 38.335576).
+
+Earlier the same day: 328 of 522 instances closed.
 
 New: `glider200` (distance at most 2421030.214 m, best solution 2420803.457 m, gap 9.37e-5; before only a solver bound of 3.4e11). No earlier proof known to us (`proofs/first/glider/`).
 

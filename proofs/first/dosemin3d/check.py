@@ -49,21 +49,31 @@ if __name__=='__main__':
         L=[l for l in D['leaf'] if l[0]==o]; X=np.array([[c[0] for c in l[1]] for l in L]).reshape(len(L),18) if L else np.zeros((0,18)); Y=np.array([[c[1] for c in l[1]] for l in L]).reshape(len(L),18) if L else X
         op=[l for l in D['open'] if l[0]==o]; X2=np.array([[c[0] for c in l[1]] for l in op]).reshape(len(op),18); Y2=np.array([[c[1] for c in l[1]] for l in op]).reshape(len(op),18)
         c=covered((np.vstack([X,X2]),np.vstack([Y,Y2])),np.tile(W0,6).astype(float),np.tile(W1,6).astype(float)); sw=all(shrink(l[1],o) is None for l in L if l[2] is None); print('class',o,'interchangeable centres',order(o),'leaves',len(L),'open',len(op),'cover the box:',c,'exchange leaves valid:',sw); ok&=c and sw and not op
-    J=[l for l in D['leaf'] if l[2] is not None][::ev][pa::ps]; good=0; bad=[]; bx=0; fb=0
+    J=[l for l in D['leaf'] if l[2] is not None]
+    if 'NEAR' in os.environ:      # only leaves of class 1 within this distance (mm, largest coordinate) of the best point, or MARGIN: only leaves with a stored margin below this
+        x=np.load(HERE+'/point.npz')['C'].copy(); 
+        for ch in order(1): x[ch]=x[ch][np.argsort(x[ch][:,0])]
+        far=lambda l:max(max(0,a[d]-x[k][d],x[k][d]-b[d]) for k,(a,b) in enumerate(l[1]) for d in range(3)); J=[l for l in J if l[0]==1 and far(l)<=float(os.environ['NEAR'])]; print('leaves near the best point',len(J))
+    if 'MARGIN' in os.environ: J=[l for l in J if l[2]-T<float(os.environ['MARGIN'])]; print('leaves with a small margin',len(J))
+    J=J[::ev][pa::ps]; good=0; bad=[]; bx=0; fb=0
+    TRY=[(1e-7,{}),(2e-6,{}),(4e-6,{}),(1e-7,dict(full=True)),(2e-6,dict(tiny=1e-4))]; retry=0     # searches for multipliers; ANY multipliers give a valid bound, a leaf counts when one of them passes the whole check
     for l in J:
         if time.time()-t0>TL: break
-        o,ce,_=l; cells=shrink(ce,o); assert cells is not None; r=bb.node(cells,o,T+1e-7,())
-        if r[0]<=T+1e-6: r=bb.node(cells,o,T+1e-7,(),full=True); fb+=1     # the short search for multipliers gives up after two trials; the long one does not
-        if r[4] is None: bad.append(ce); print('no multipliers',o,r[:2]); continue
-        lam,mu,nu=r[4]; lam=np.clip(lam,0,1); c=np.ascontiguousarray(lam-mu+nu); base=lam.sum()-2*mu.sum(); lft=base-T-1e-6; b1,info=bb.bound(lam,mu,nu,cells,o,max(1e-6,.5*(r[0]-T)),mx=400000)
-        if not b1>T: bad.append(ce); print('BOUND NOT ABOVE T',o,b1-T,flush=True); continue
-        # goals for the six maxima: first program's values plus an equal share of what is left
-        u=[1.6*info[k][0] for k in range(6)]; sh=(lft-sum(u))/6; fine=sh>0
-        for k in range(6):
-            s=[i for i in range(8) if SHOT[i][1]==k and i!=o]
-            if not s: continue
-            ty=np.array([SHOT[i][0] for i in s],dtype=np.int32); K=np.array([-nu*cw[SHOT[i][0]] for i in s]); n=ct.c_int(); v=C.below(len(s),ty.ctypes.data_as(ct.POINTER(ct.c_int)),P(K),P(c),P(cells[k][0]),P(cells[k][1]),ct.c_double((u[k]+sh)/1.6),2000000,ct.byref(n)); bx+=n.value
-            if v!=1: fine=False; print('NOT CONFIRMED',o,'centre',k,'code',v,'share %.1e'%sh,flush=True); break
-        good+=fine
-        if not fine: bad.append(ce)
-    print('leaves confirmed',good,'of',len(J),'selected (every %d, part %d of %d), not confirmed'%(ev,pa,ps),len(bad),'long searches',fb,'boxes',bx,'%.0fs'%(time.time()-t0)); print('SECOND CHECK PASSED: penalty >= %r'%T if ok and not bad and good==len(J) and ev==1 and ps==1 else 'partial check, no failure' if not bad else 'FAILED')
+        o,ce,_=l; cells=shrink(ce,o); assert cells is not None; why=[]
+        for a,(dT,kw) in enumerate(TRY):
+            r=bb.node(cells,o,T+dT,(),**kw); fb+='full' in kw; retry+=a==1
+            if r[4] is None: why.append('no multipliers'); continue
+            lam,mu,nu=r[4]; lam=np.clip(lam,0,1); assert (mu>=0).all() and nu>=0; c=np.ascontiguousarray(lam-mu+nu); base=lam.sum()-2*mu.sum(); lft=base-T-1e-6; b1,info=bb.bound(lam,mu,nu,cells,o,max(1e-6,.5*(r[0]-T)),mx=400000)
+            if not b1>T: why.append('bound-T %.1e'%(b1-T)); continue
+            # goals for the six maxima: first program's values plus an equal share of what is left
+            u=[1.6*info[k][0] for k in range(6)]; sh=(lft-sum(u))/6; fine=sh>0
+            if not fine: why.append('share %.1e'%sh); continue
+            for k in range(6):
+                s=[i for i in range(8) if SHOT[i][1]==k and i!=o]
+                if not s: continue
+                ty=np.array([SHOT[i][0] for i in s],dtype=np.int32); K=np.array([-nu*cw[SHOT[i][0]] for i in s]); n=ct.c_int(); v=C.below(len(s),ty.ctypes.data_as(ct.POINTER(ct.c_int)),P(K),P(c),P(cells[k][0]),P(cells[k][1]),ct.c_double((u[k]+sh)/1.6),2000000,ct.byref(n)); bx+=n.value
+                if v!=1: fine=False; why.append('centre %d code %d share %.1e'%(k,v,sh)); break
+            if fine: break
+        else: bad.append(ce); print('NOT CONFIRMED',o,why,flush=True); continue
+        good+=1
+    print('leaves confirmed',good,'of',len(J),'selected (every %d, part %d of %d), not confirmed'%(ev,pa,ps),len(bad),'more than one search',retry,'long searches',fb,'boxes',bx,'%.0fs'%(time.time()-t0)); print('SECOND CHECK PASSED: penalty >= %r'%T if ok and not bad and good==len(J) and ev==1 and ps==1 and not {'NEAR','MARGIN'}&set(os.environ) else 'partial check, no failure' if not bad else 'FAILED')

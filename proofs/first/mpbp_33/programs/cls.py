@@ -198,7 +198,7 @@ def buildc(cm,spec,inner=False,sh=True,extra=(),only=None,allow=None,pen=0.,th=0
     if sh:
         for o in extra:
             k,lo,hi=o.split(':'); lo,hi=float(lo),float(hi)
-            fl={'T':lambda a:True,'S':lambda a:a[1] in D.S,'B':lambda a:a[1] in cm.B and a[2] in cm.B,'D':lambda a:a[2] in cm.Dn}[k[0]]; te=int(k[1:]) if k[1:] else 999
+            fl={'I':lambda a:a[2]==int(k[1:]),'O':lambda a:a[1]==int(k[1:]),'C':lambda a:a[2]==int(k[1:]),'T':lambda a:True,'S':lambda a:a[1] in D.S,'B':lambda a:a[1] in cm.B and a[2] in cm.B,'D':lambda a:a[2] in cm.Dn}[k[0]]; te=int(k[1:]) if k[1:] and k[0] not in 'IOC' else 999      # I7, O7: transfers into, out of tank 7;  C8: deliveries to customer 8 (in the model with one end stage only the periods up to the last supply)
             L=[(z[i],1) for i in keep if fl(cm.arcs[i]) and cm.arcs[i][3]<=te]; m.row(L,lo,hi)
     m.f=f;m.z=z;m.y=y;m.inv=I;m.keep=keep;m.IN=IN;m.OUT=OUT; return m
 def design(cm,m,x):

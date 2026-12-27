@@ -52,6 +52,7 @@ cont6-qq & min & 79998 & 40397 & 0 & 1.3051037 & 1.3119967 & 1.3119965 & 1.31199
 deb6 & min & 475 & 507 & 20 & 0 & 201.7393 & 201.73871 & 201.7393 & $2.9\cdot10^{-6}$ & F & SDP relaxation, B\&B & N \\
 deb10 & min & 182 & 129 & 22 & 10 & 209.42781 & 209.41072 & 209.42781 & $8.2\cdot10^{-5}$ & F & SDP relaxation, B\&B & U \cite{deborig} \\
 dosemin2d & min & 165 & 118 & 32 & $-$90.035791 & 173.98058 & 173.979 & 173.98058 & $9.1\cdot10^{-6}$ & F & reduced-space B\&B & N \\
+dosemin3d & min & 1046 & 1002 & 18 & 0 & 1.3240133 & 0.306225 & 0.306255$^{*}$ & $9.8\cdot10^{-5}$ & F & reduced-space B\&B & N \\
 dtoc5 & min & 99999 & 49999 & 0 & 0.00243096 & 5.3896721 & 5.3896721 & 5.3896721 & $3.3\cdot10^{-11}$ & F & Lagrangian/convexity & S \cite{gusev} \\
 eg\_disc2\_s & min & 8 & 28 & 3 & 0 & 5.6421006 & 5.6420956 & 5.6421006 & $8.9\cdot10^{-7}$ & F & spatial B\&B & S \cite{gusev} \\
 eg\_disc\_s & min & 8 & 28 & 4 & 3.3659613 & 5.7605396 & 5.7602396 & 5.7605396 & $5.2\cdot10^{-5}$ & F & spatial B\&B & S \cite{gusev} \\
@@ -122,6 +123,7 @@ mpbp\_19 & max & 730 & 1540 & 225 & none & -- & 1203.2392 & 1203.2219$^{*}$ & $1
 mpbp\_22 & max & 1212 & 3028 & 486 & none & -- & 4368.7991 & 4368.7035$^{*}$ & $2.2\cdot10^{-5}$ & S & reformulation, SCIP & S \cite{ovalle} \\
 mpbp\_31 & max & 980 & 2190 & 225 & none & -- & 1808.2005 & 1808.1191$^{*}$ & $4.5\cdot10^{-5}$ & S & reformulation, SCIP & S \cite{ovalle} \\
 mpbp\_32 & max & 1372 & 3138 & 315 & none & -- & 1203.1246 & 1203.028$^{*}$ & $8.0\cdot10^{-5}$ & S & reformulation, SCIP & N \\
+mpbp\_33 & max & 2160 & 4212 & 720 & none & -- & 7995.46 & 7994.6823$^{*}$ & $9.7\cdot10^{-5}$ & S & MILP relaxation & N \\
 mpbp\_35 & max & 2130 & 4990 & 600 & none & -- & 11696.667 & 11696.145$^{*}$ & $4.5\cdot10^{-5}$ & S & reformulation, SCIP & N \\
 mpbp\_36 & max & 1344 & 2744 & 504 & none & -- & $-$1738.7272 & $-$1738.769$^{*}$ & $2.4\cdot10^{-5}$ & S & reformulation, SCIP & N \\
 mpbp\_46 & max & 870 & 1932 & 336 & none & 5364.196 & 6001.2249 & 6000.9775$^{*}$ & $4.1\cdot10^{-5}$ & S & reformulation, SCIP & S \cite{ovalle} \\
@@ -148,6 +150,9 @@ polygon75 & min & 150 & 2849 & 0 & $-$1.5707963 & $-$0.78446376 & $-$0.78482399 
 polygon100 & min & 200 & 5049 & 0 & $-$1.5707963 & $-$0.78505614 & $-$0.78507388 & $-$0.78507063$^{*}$ & $4.1\cdot10^{-6}$ & E & known theorem & S \cite{foster} \\
 pooling\_digabel19 & min & 212 & 171 & 0 & $-$4540.6164 & $-$4539.9122 & $-$4539.9122 & $-$4539.9122 & $7.7\cdot10^{-9}$ & F & LP relaxation & S \cite{mittcn} \\
 pooling\_sppa0stp & min & 616 & 1083 & 0 & $-$35943.935 & $-$35812.334 & $-$35812.334 & $-$35812.334 & $1.1\cdot10^{-9}$ & S & equivalence with \_sppa0pq & L (pooling\_sppa0pq) \\
+pooling\_sppb5pq & min & 8991 & 8751 & 0 & $-$60696.361 & $-$60635.725 & $-$60693.975 & $-$60687.907$^{*}$ & $1.0\cdot10^{-4}$ & V & B\&B on the number of pools & N \\
+pooling\_sppb5stp & min & 9753 & 16715 & 0 & $-$60696.361 & $-$60451.843 & $-$60693.975 & $-$60687.907$^{*}$ & $1.0\cdot10^{-4}$ & V & B\&B on the number of pools & N \\
+pooling\_sppb5tp & min & 8991 & 8751 & 0 & $-$60696.361 & $-$60464.985 & $-$60693.975 & $-$60687.907$^{*}$ & $1.0\cdot10^{-4}$ & V & B\&B on the number of pools & N \\
 popdynm50 & min & 2815 & 2792 & 0 & 0 & 19746.545 & 19744.585 & 19746.545 & $9.9\cdot10^{-5}$ & V & value functions, interval boxes & N \\
 popdynm100 & min & 5615 & 5592 & 0 & 0 & 19746.529 & 19744.569 & 19746.529 & $9.9\cdot10^{-5}$ & V & value functions, interval boxes & N \\
 popdynm200 & min & 11215 & 11192 & 0 & 0 & 19746.53 & 19744.57 & 19746.53 & $9.9\cdot10^{-5}$ & V & value functions, interval boxes & N \\
