@@ -1,6 +1,6 @@
 # Nuclear reload family: storage-function certificates
 
-**Result.** k_T <= 1.142600001 for `nuclear14`, `nuclear14a` and `nuclear14b`, and k_T <= 1.146289770 for `nuclear25`, `nuclear25a` and `nuclear25b`, so the minima are at least -1.142600001 and -1.146289770. The instances stay open: the best points are 1.1297097 and 1.1207143. "Rigorous" below means: every inequality is checked by `verify.py` in exact rational, interval or ball arithmetic, with the model data read from the .nl file. 
+**Result.** k_T <= 1.142600001 for `nuclear14`, `nuclear14a` and `nuclear14b`, k_T <= 1.145985986 for `nuclear25`, `nuclear25a` and `nuclear25b`, and k_T <= 1.159890797 for `nuclear49`, `nuclear49a` and `nuclear49b`. The minima are therefore at least -1.142600001, -1.145985987 and -1.159890798. The instances stay open: the best points are 1.1297097, 1.1207143 and 1.1515034. "Rigorous" below means: every inequality is checked by `verify.py` in exact rational, interval or ball arithmetic, with the model data read from the .nl file. 
 
 ## Statement
 Core with n nodes, steps t = 1..T, m fresh nodes per cycle, K = 1.2 - d, power p_t >= 0 with sum 1 and p <= f, k_t p_t = K_t o (G p_t), K_{t+1} = K_t - a p_t. A certificate proves
@@ -28,8 +28,10 @@ Run `get_data.py` in the main folder first. Then, in this folder:
 g++ -O2 -frounding-math -march=native -o chk chk.cpp -lpthread
 xz -dk cert/*.xz
 python verify.py cert/nuclear14_seed0.pkl 2e-4 2 nuclear14 nuclear14a nuclear14b
-python verify.py cert/nuclear25_seed0.pkl 2e-4 2 nuclear25 nuclear25a nuclear25b
+python verify.py cert/nuclear25_seed0.pkl 2e-6 2 nuclear25 nuclear25a nuclear25b
+python verify.py cert/nuclear49_seed0.pkl 2e-6 2 nuclear49 nuclear49a nuclear49b
 python own_nu.py cert/nuclear14_seed0.pkl nuclear14a 1.142600001
-python own_nu.py cert/nuclear25_seed0.pkl nuclear25a 1.146289770
+python own_nu.py cert/nuclear25_seed0.pkl nuclear25a 1.145985986
+python own_nu.py cert/nuclear49_seed0.pkl nuclear49a 1.159890797
 ```
-Each check takes a few seconds, each test under a minute. `verify.out` holds the first run (Linux, x86); the check was repeated on a Mac (ARM) with the same bounds.
+Each check takes under 20 seconds, each test about a minute. `verify.out` holds the first runs (Linux, x86) and, at the end, the runs on a Mac (ARM) with the bounds stated above. The second number is the tolerance of the interval branch and bound; with 2e-4 the bounds are slightly weaker (1.146289770 for the nuclear25 family).

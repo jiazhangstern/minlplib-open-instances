@@ -4,6 +4,14 @@
 
 327 of 522 instances closed.
 
+**Correction.** A [web article by D. Rybin](https://rybindmitry.github.io/blogs/gpt-6-2-astra-is-superhuman-in-mathematical-optimization.html) of 23 November 2026 claims results for two open instances that we did not mention here. For `waterund32` it states a gap of 0.36 %, which would need a lower bound of about 636.4; ours is 618.9. The instance was listed with "no better value found" and now carries the label C (a better value is claimed, but we could not check it). `acopf_caseactivsg25k_qcqp` is reported there as optimal; it is open here with a gap of 0.68 %, and the claim is now named next to the better published bound of Bienstock and Villagra. The article prints percentages only, and we found no certificates or solution files. Of the instances it names, none is among those we list as closed with no earlier proof found (label N).
+
+New in the table of improved open instances: `gabriel10` (maximisation; solution 238.137062, before 236.84; bound 238.818001, before 239.2849144; `proofs/first/gabriel10/`).
+
+Better bounds for instances that stay open: `nuclear25`, `nuclear25a`, `nuclear25b` (-1.145985987, before -1.146289770) and `nuclear49`, `nuclear49a`, `nuclear49b` (-1.159890798, before -1.16404) (`proofs/first/nuclear_storage/`).
+
+Earlier the same day, 327 closed.
+
 New: `glider100` (distance at most 983935.892 m, best solution 983842.258 m, gap 9.52e-5; before no bound). No earlier proof known to us (`proofs/first/glider/`).
 
 Better bounds for instances that stay open: `ex8_6_1` (-30.877643, before -38.136187), `ex8_6_2` (-33.53463, before -41.98365), `densitymod` (0.04, before 0.03) `super3t` (-0.843414; the library has -1) and, slightly, `powerflow2736spp` (1315342.4518, before 1315338.9968). Better solution for `pooling_sppb5` in all three versions (-60687.9065, before -60687.7574).

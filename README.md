@@ -17,7 +17,7 @@ Baseline: the *best* bound of any solver on the live library pages of 22 Decembe
 | of these, already closed by at least one solver in the library | 131 |
 | of these, solved before only in the literature, as far as we found | 96 |
 | of these, no earlier proof or claimed solution known to us | 100 |
-| not closed, but best solution or bound known to us improved | 57 |
+| not closed, but best solution or bound known to us improved (for 3 of them there are outside claims of better values that we could not check, code C below) | 58 |
 
 "No earlier proof known to us" means that a search for each instance found none. It is not a claim that none exists. Corrections are welcome: please open an issue.
 
