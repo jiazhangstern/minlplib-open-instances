@@ -13,11 +13,11 @@ Baseline: the *best* bound of any solver on the live library pages of 22 Decembe
 | | instances |
 |---|---|
 | attempted | 427 of 522 |
-| closed (proved optimal within a relative gap of 1e-4, infeasible or unbounded) | 333 |
+| closed (proved optimal within a relative gap of 1e-4, infeasible or unbounded) | 334 |
 | of these, already closed by at least one solver in the library | 131 |
 | of these, solved before only in the literature, as far as we found | 96 |
-| of these, no earlier proof or claimed solution known to us | 106 |
-| not closed, but best solution or bound known to us improved (for 3 of them there are outside claims of better values that we could not check, code C below) | 58 |
+| of these, no earlier proof or claimed solution known to us | 107 |
+| not closed, but best solution or bound known to us improved (for 3 of them there are outside claims of better values that we could not check, code C below) | 56 |
 
 "No earlier proof known to us" means that a search for each instance found none. It is not a claim that none exists. Corrections are welcome: please open an issue.
 
@@ -73,13 +73,13 @@ If a repeat fails, the instance is taken off the closed list and the change is r
 | folder | contents |
 |---|---|
 | `report/` | the report (PDF and LaTeX) |
-| `results/instances.csv` | one row per instance with a recorded result (427; three attempted instances left none: `crudeoil_li03`, `crudeoil_li21`, `pooling_epa3`; for `cesam2log`, `ex5_3_3` and `wastewater14m2` only default SCIP was run, which is not counted as an attempt): library bounds, our bounds, evidence, literature status, method, and where to find its programs, command, logs and solution. Status `open` means not closed in this work: 28 of the 94 open rows are closed in the library, and where `our_dual` is a bound taken from the library, column `method` says so |
+| `results/instances.csv` | one row per instance with a recorded result (427; three attempted instances left none: `crudeoil_li03`, `crudeoil_li21`, `pooling_epa3`; for `cesam2log`, `ex5_3_3` and `wastewater14m2` only default SCIP was run, which is not counted as an attempt): library bounds, our bounds, evidence, literature status, method, and where to find its programs, command, logs and solution. Status `open` means not closed in this work: 28 of the 93 open rows are closed in the library, and where `our_dual` is a bound taken from the library, column `method` says so |
 | `solutions/points/` | solutions in MINLPLib `.sol` format, for every closed instance that has one, and for open instances where a better point was found (still missing: `waternd_fosspoly1`, `waternd_modena`; the solution of `dosemin3d` is in `proofs/first/dosemin3d/`) |
 | `solutions/check_points.py` | evaluates the solutions in the original models with CasADi, independently of our own code |
 | `programs/` | programs of the first session, with the certificates that are stored |
 | `commands/` | the logged shell commands that recorded results; several proofs are short programs inside these files |
 | `logs/` | output of the runs |
-| `proofs/first/` | proof folders of `popdynm50`, `popdynm100`, `popdynm200`, `ex8_3_7`, `elec50`, `elec100`, `elec200`, `mpbp_05`, `waterund01`, `waterund17`, `waterund18`, `nuclearva`, `nuclearve` and `nuclearvf`, of the bounds for `nuclear14` and `nuclear25` (all versions) and for `arki0002`, `mpbp_21`, `mpbp_30`, `mpbp_33`, `mpbp_34`, `waterund32`, `space960`, `densitymod`, `topopt-mbb_60x40_50` and `topopt-cantilever_60x40_50`, and the repeats of SCIP-based closures (programs, logs, README) |
+| `proofs/first/` | proof folders of `popdynm50`, `popdynm100`, `popdynm200`, `ex8_3_7`, `elec50`, `elec100`, `elec200`, `mpbp_05`, `waterund01`, `waterund17`, `waterund18`, `nuclearva`, `nuclearve` and `nuclearvf`, of the bounds for `nuclear14`, `nuclear25`, `nuclear49` and `pooling_sppa5` (all versions) and for `arki0002`, `gabriel09`, `gabriel10`, `mpbp_21`, `mpbp_30`, `mpbp_33`, `mpbp_34`, `waterund32`, `space960`, `densitymod`, `topopt-mbb_60x40_50` and `topopt-cantilever_60x40_50`, and the repeats of SCIP-based closures (programs, logs, README) |
 | `proofs/second/` | packages of the second session, each with a README, certificates, checks and logs |
 
 Column `solution_source` says whether a solution is the library's point or was found in this project.

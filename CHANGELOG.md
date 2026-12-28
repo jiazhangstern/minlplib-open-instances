@@ -2,7 +2,19 @@
 
 ## 27 December 2026
 
-333 of 522 instances closed.
+334 of 522 instances closed.
+
+New: `glider400` (distance at most 3920272.853 m, best solution 3919914.562 m, gap 9.14e-5; before only the library's bound of 10000250 m). No earlier proof known to us (`proofs/first/glider/`). The coverage check and the three slices next to the best step length were repeated on a second computer; the other six slices were computed once.
+
+Better results for instances that stay open:
+
+- `nuclear25`, `nuclear25a`, `nuclear25b`: lower bound -1.138 (before -1.145985987). `nuclear49`, `nuclear49a`, `nuclear49b`: -1.158800001 (before -1.159890798) (`proofs/first/nuclear_storage/`).
+- `pooling_sppa5pq`, `pooling_sppa5stp`, `pooling_sppa5tp`: lower bound -28130.0355 (before -28155.48418, from the library) (`proofs/first/pooling_sppa5/`).
+- `arki0002`: lower bound 0.8854484 (before 0.871429), solution 0.921105892 (before 0.951123001) (`proofs/first/arki0002/`).
+- `gabriel09` (maximisation): upper bound 131.335227 (before 133.392056), solution 117.231948 (before 117.196948) (`proofs/first/gabriel09/`). `gabriel10` (maximisation): upper bound 238.62211 (before 238.818001). Both bounds come from a solver in floating-point arithmetic.
+- `pooling_sppc0pq`, `pooling_sppc0stp`, `pooling_sppc0tp`: solution -88125.09396 (before -88124.63545).
+
+Earlier the same day: 333 of 522 instances closed.
 
 New, no earlier proof known to us:
 

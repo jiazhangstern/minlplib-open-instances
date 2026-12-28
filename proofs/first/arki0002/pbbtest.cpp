@@ -1,5 +1,5 @@
 #define main main_
-#include "pbb2.cpp"
+#include "pbb3.cpp"
 #undef main
 // soundness test of the node bound: random boxes, bound after 60 passes must not exceed the value of any point of the box (random points improved by coordinate search)
 int main(int c,char**v){ FILE*f=fopen(v[1],"r"); if(fscanf(f,"%d",&ME)!=1)return 1; for(int e=0;e<ME;e++){if(fscanf(f,"%d %d %lf",ei+e,ej+e,w+e)!=3)return 1;ej[e]+=20;} mt19937 R(atoi(v[2])); int cnt=atoi(v[3]);

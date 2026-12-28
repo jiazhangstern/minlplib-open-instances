@@ -1,6 +1,6 @@
 # gabriel10 (max): bound 238.818001, point 238.22
 
-Not closed: gap 0.25 %. Published values: point 236.84, bound 239.2849144. No earlier proof known to us.
+Not closed. The rigorous bound 238.818001 of this page leaves a gap of 0.25 %; an integer model (`mip/`) gives 238.62211 with a solver (gap 0.17 %, evidence class S). Published values: point 236.84, bound 239.2849144. No earlier proof known to us.
 
 ## The model
 16 blend tanks over 20 periods (320 states), 3 supply tanks, 2 demand tanks, 3 direct lines from supply to demand, 10 qualities. Every flow has a switch (binary with a cost). For a state `s` (tank, period) the file has a balance `I_s = I_s' + sum(in) - sum(out)` and, for each quality `k`, the same balance with every flow multiplied by the quality of its origin. A tank may not receive and send in the same period, and a delivery to a demand needs the quality of the tank to be within limits.

@@ -1,0 +1,14 @@
+#define main main_
+#include "pbb3.cpp"
+#undef main
+// polish: projected gradient with long steps, without the early stop of local()
+void polish(double*x){ double g[N],xo[N],go[N],st=100; for(int k=0;k<200000;k++){ for(int i=0;i<N;i++)g[i]=0; for(int e=0;e<ME;e++){double s=tanh(.5*(x[ei[e]]+x[ej[e]])),d=w[e]*.5*(1-s*s);g[ei[e]]+=d;g[ej[e]]+=d;} double r=0; for(int i=0;i<N;i++){double l=i<20?0:-1;r=max(r,fabs(x[i]-min(max(x[i]-g[i],l),l+1)));} if(r<2e-10)return;
+  if(k){double a=0,b=0;for(int i=0;i<N;i++){double dx=x[i]-xo[i],dg=g[i]-go[i];a+=dx*dx;b+=dx*dg;} st=b>0?min(max(a/b,1.),1e7):1e4;} memcpy(xo,x,sizeof(xo));memcpy(go,g,sizeof(go)); for(int i=0;i<N;i++){double l=i<20?0:-1;x[i]=min(max(x[i]-st*g[i],l),l+1);} } }
+// test of reduce_(): boxes of random width around local minimisers (from random starts and local descent) must keep the minimiser. ./redtest weights seed count
+int main(int c,char**v){ FILE*f=fopen(v[1],"r"); if(fscanf(f,"%d",&ME)!=1)return 1; for(int e=0;e<ME;e++){if(fscanf(f,"%d %d %lf",ei+e,ej+e,w+e)!=3)return 1;ej[e]+=20;}
+ for(int k=0;k<=2*FN;k++){double z=double(k-FN)/FN,t=tanh(z/2);FT[k]=t;F2[k]=fabs(.5*t*(1-t*t))*(1+1e-9);HT[k]=(1-t*t)/2;S2[k]=-.5*t*(1-t*t);}
+ for(int i=0;i<N;i++){ordr[i]=pos_[i]=i;} for(int e=0;e<ME;e++){sw[e]=0;fw[ei[e]].push_back({e,ej[e]});bw[ej[e]].push_back({e,ei[e]});} for(int i=0;i<N;i++)gam[i]=1./max(fw[i].size(),bw[i].size());
+ mt19937 R(atoi(v[2])); uniform_real_distribution<double> U(0,1); long tests=0,act=0,lost=0; Node*q=new Node(),*q0=new Node(); memset((void*)q0,0,sizeof(Node)); for(int i=0;i<N;i++){q0->lo[i]=0;q0->hi[i]=FN;q0->st[i]=FN/16;q0->n[i]=17;} for(int e=0;e<ME;e++)table(*q0,e); int cnt=atoi(v[3]),used=0;
+ for(int t=0;t<cnt;t++){ double x[N]; for(int i=0;i<N;i++)x[i]=U(R)-(i>=20); local(x,5000); polish(x); double res=0,mc=1e9; int rv=-1; for(int i=0;i<N;i++){double g=0,h=0,l=i<20?0:-1; for(int e=0;e<ME;e++)if(ei[e]==i||ej[e]==i){double z=tanh(.5*(x[ei[e]]+x[ej[e]]));g+=w[e]*.5*(1-z*z);h-=w[e]*.5*z*(1-z*z);} double p=x[i]-min(max(x[i]-g,l),l+1); if(fabs(p)>res){res=fabs(p);rv=i;} if(x[i]>l+1e-9&&x[i]<l+1-1e-9)mc=min(mc,h);} long l0=lost; if(res>9e-10||mc<0)continue; used++;
+  for(int r=0;r<200;r++){ memcpy((void*)q,q0,sizeof(Node)); double W=pow(2,-8*U(R)); for(int i=0;i<N;i++){double y=(x[i]+(i>=20))*FN; int a=max(0,(int)floor(y-1e-3-U(R)*W*FN)),b=min(FN,(int)ceil(y+1e-3+U(R)*W*FN)); if(y<1e-6&&U(R)<.5)b=a=0; if(y>FN-1e-6&&U(R)<.5)a=b=FN; setdom(*q,i,a,b);} long d0=nd,f0=nf; bool k=reduce_(*q); tests++; if(nf>f0||nd>d0)act++; bool in=k; if(k)for(int i=0;i<N;i++){double y=(x[i]+(i>=20))*FN; if(y<q->lo[i]-1e-3||y>q->hi[i]+1e-3)in=false;} if(!in)lost++; } if(lost>l0)printf("LOST at residual %.1e curvature %.2e: %ld\n",res,mc,lost-l0); }
+ printf("%s: %ld boxes around %d local minimisers (residual below 9e-10), conditions acted in %ld, minimiser lost in %ld\n",v[1],tests,used,act,lost); }

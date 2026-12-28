@@ -36,16 +36,18 @@ def ev(p,x):
     q=max(a for a in range(ni) if kn[a]<=x); u=x-kn[q]; c=p[q]; return ((c[0]*u+c[1])*u+c[2])*u+c[3]
 # 1. psi convex on [0,1.2]: psi'' is piecewise linear
 for q in range(ni): u=kn[q+1]-kn[q]; assert 2*psi[q][1]>=0 and 6*psi[q][0]*u+2*psi[q][1]>=0,'psi not convex'
-# 2. the graph covers every sequence k_1>=...>=k_T with k_T>=KLO and falls of at most a*cap*rho
+# 2. the graph covers every sequence k_1>=...>=k_T with KLO<=k_T<=KTOP and falls of at most a*cap*rho
 KLO=iv[-1][0]; drop=ah*cap*(1+EPS)*rho; E={(a['t'],a['q'],a['q2']):a for a in z['act']}; assert len(E)==len(z['act'])
-for t in range(T): assert iv[t][0]<=KLO and iv[t][-1]>=Fr(12,10)*rho and all(a<b for a,b in zip(iv[t],iv[t][1:]))
+_c=[iv[t][-1]-(T-1-t)*drop for t in range(T) if iv[t][-1]<Fr(12,10)*rho]; KTOP=min(_c) if _c else Fr(12,10)*rho      # the slices hold every sequence with KLO<=k_T<=KTOP (then k_t<=KTOP+(T-t)*drop); KTOP=1.2 rho: all k_T
+for t in range(T): assert iv[t][0]<=KLO and iv[t][-1]>=min(Fr(12,10)*rho,KTOP+(T-1-t)*drop) and all(a<b for a,b in zip(iv[t],iv[t][1:]))
+assert KTOP>KLO
 for t in range(T):
     for q in range(len(iv[t])-1):
         if t==T-1: a=E[t,q,-1]; assert Fr(a['k0'])<=iv[t][q] and Fr(a['k1'])>=iv[t][q+1]; continue
         for q2 in range(len(iv[t+1])-1):
             a0=max(iv[t][q],iv[t+1][q2]); a1=min(iv[t][q+1],iv[t+1][q2+1]+drop)
             if (t,q,q2) in E: a=E[t,q,q2]; assert Fr(a['k0'])<=a0 and Fr(a['k1'])>=a1
-            else: assert a1<a0 or (a1==a0 and (a1==iv[t][q+1] and q<len(iv[t])-2 or a1==iv[t+1][q2+1]+drop and q2<len(iv[t+1])-2)),('edge missing',t,q,q2,float(a0),float(a1))
+            else: assert a1<a0 or (a1==a0 and (a1==iv[t][q+1] and q<len(iv[t])-2 or a1==iv[t+1][q2+1]+drop and q2<len(iv[t+1])-2)),('edge missing',t,q,q2,float(a0),float(a1))      # pieces are half open [lo,hi) except the last, so a common end point alone is no transition
 # 3. node functions
 ne=len(z['act']); C=np.zeros((len(blocks),n,ni,4,2))
 for v,b in enumerate(blocks):
@@ -99,4 +101,4 @@ for t in range(T-1,-1,-1):
 D0=al*(T-1)/m; val=min(ev(psi,D0*(1-EPS))-0,ev(psi,D0))   # D0 with its rounding: psi convex, take the smaller end minus a slope term
 slope=max(abs(3*psi[q][0]*(kn[q+1]-kn[q])**2+2*psi[q][1]*(kn[q+1]-kn[q])+psi[q][2])+abs(psi[q][2]) for q in range(ni)); val=ev(psi,D0)-slope*D0*EPS
 B=U*(g[0]-m*(val-ev(psi,Fr(0)))+upv[0,-1]); R=max(B,KLO); s=up(R*10**9)/10**9; R9=Fr(-((-R.numerator*10**9)//R.denominator),10**9)
-print('PROVED (interval arithmetic): k_T <= %.9f'%float(R9),'for',names,'certificate value %.9f KLO %.6f node excess %.3e'%(float(B),float(KLO),float(U*upv[0,-1])),'%.0fs'%(time.time()-t0))
+print('PROVED (interval arithmetic): k_T <= %.9f'%float(R9),'' if KTOP>=Fr(12,10)*rho else 'or k_T > %.12f'%dn(KTOP),'for',names,'certificate value %.9f KLO %.6f node excess %.3e'%(float(B),float(KLO),float(U*upv[0,-1])),'%.0fs'%(time.time()-t0))
