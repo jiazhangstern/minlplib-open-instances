@@ -1,5 +1,14 @@
 # Changelog
 
+## 28 December 2026
+
+**Correction.** Two upper bounds published on 27 December are withdrawn: 131.335227 for `gabriel09` and 238.62211 for `gabriel10`. The program that made the cuts for the first delivery of a tank kept only one of two coefficients when a flow counted twice, so some cuts removed feasible plans. Our repeats used the same program and could not show this. The bounds from before are valid again and do not use these cuts: 133.392056 for `gabriel09` and 238.818001 for `gabriel10`. The programs of the withdrawn bounds are removed (they are in the history of this repository). The solutions are correct. No closed instance is affected.
+
+Still 334 of 522 instances closed. Better results for instances that stay open here:
+
+- `gabriel10` (maximisation): solution 238.355914 (before 238.308362); gap 0.19 % with the valid bound.
+- `ex8_3_8`: lower bound -3.4000012 (before -3.750383) (`proofs/first/ex8_3_8/`). The preprint of A. Alviz-Meza (version 1.3, 25 December 2026) reports a stronger bound, 3.25612 in absolute value, which would solve the instance.
+
 ## 27 December 2026
 
 Still 334 of 522 instances closed. Better results for three instances that stay open:
@@ -17,7 +26,7 @@ Better results for instances that stay open:
 - `nuclear25`, `nuclear25a`, `nuclear25b`: lower bound -1.138 (before -1.145985987). `nuclear49`, `nuclear49a`, `nuclear49b`: -1.158800001 (before -1.159890798) (`proofs/first/nuclear_storage/`).
 - `pooling_sppa5pq`, `pooling_sppa5stp`, `pooling_sppa5tp`: lower bound -28130.0355 (before -28155.48418, from the library) (`proofs/first/pooling_sppa5/`).
 - `arki0002`: lower bound 0.8854484 (before 0.871429), solution 0.921105892 (before 0.951123001) (`proofs/first/arki0002/`).
-- `gabriel09` (maximisation): upper bound 131.335227 (before 133.392056), solution 117.231948 (before 117.196948) (`proofs/first/gabriel09/`). `gabriel10` (maximisation): upper bound 238.62211 (before 238.818001). Both bounds come from a solver in floating-point arithmetic.
+- `gabriel09` (maximisation): upper bound 131.335227 (before 133.392056; WITHDRAWN on 28 December), solution 117.231948 (before 117.196948). `gabriel10` (maximisation): upper bound 238.62211 (before 238.818001; WITHDRAWN on 28 December). Both bounds come from a solver in floating-point arithmetic.
 - `pooling_sppc0pq`, `pooling_sppc0stp`, `pooling_sppc0tp`: solution -88125.09396 (before -88124.63545).
 
 Earlier the same day: 333 of 522 instances closed.

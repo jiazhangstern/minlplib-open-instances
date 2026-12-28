@@ -1,6 +1,6 @@
-# gabriel10 (max): bound 238.818001, point 238.308362
+# gabriel10 (max): bound 238.818001, point 238.355914
 
-Not closed. The rigorous bound 238.818001 of this page leaves a gap of 0.21 %; an integer model (`mip/`) gives 238.62211 with a solver (gap 0.13 %, evidence class S). Published values: point 236.84, bound 239.2849144. No earlier proof known to us.
+Not closed: gap 0.19 %. Published values: point 236.84, bound 239.2849144. No earlier proof known to us.
 
 ## The model
 16 blend tanks over 20 periods (320 states), 3 supply tanks, 2 demand tanks, 3 direct lines from supply to demand, 10 qualities. Every flow has a switch (binary with a cost). For a state `s` (tank, period) the file has a balance `I_s = I_s' + sum(in) - sum(out)` and, for each quality `k`, the same balance with every flow multiplied by the quality of its origin. A tank may not receive and send in the same period, and a delivery to a demand needs the quality of the tank to be within limits.
@@ -46,7 +46,9 @@ python dual.py g10.mps new_dual.npz                      # optional: solves the 
 Expected: 0 exceptions, `SAFE BOUND 238.81800004...`, no violation above 1.1e-9.
 
 ## The point
-The best point, 238.308362, comes from `mip/phase.py`: tank 8 receives and sends in phases, and the part that stays after a phase comes from a grid of 1/20, so its contents are linear and exact. HiGHS solves this restricted model in 2359 s (`mip/phase_c.txt`). The rest of this section describes the earlier point 238.22.
+The best point, 238.355914 (`point_238.355914.npy`, all variables in `solutions/points/gabriel10.sol`), comes from a small mixed-integer model with the contents of tank 8, followed by SCIP with exact contents; these programs are not included, the point can be checked on its own. The rest of this section describes the earlier point 238.22.
+
+A bound of 238.62211 published here on 27 December 2026 was withdrawn on 28 December because of a programming error (see `CHANGELOG.md`). The bound 238.818001 does not use that program.
 
 A tank that never delivers needs no quality at all. `cls.py SECONDS 13` solves the flow model (all rows without qualities, `flow.py`, HiGHS) with deliveries from tank 13 only; `sim.py` computes the true contents (two deliveries missed a limit by 0.04); `exact.py` lets SCIP repair the plan with the contents of tank 13 modelled exactly and gives 238.137062 after 130 s. `cm.py 420 1 1 13` then gave 238.22: flow model with integer counters for the number of lots (`lots.py`) and the envelopes of the component flows for tank 13 only; the true contents meet every limit, so the point is feasible as it is (violation 4e-16). These programs were run from a working folder and contain its paths (`../gab`, `work`); they are here as a record and are not needed for the checks.
 

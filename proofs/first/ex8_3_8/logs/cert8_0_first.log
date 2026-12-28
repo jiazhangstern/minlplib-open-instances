@@ -1,0 +1,41 @@
+judged before 23
+coverage: start boxes 1287 faults 0 waiting 0 stuck 0 closed boxes 4427
+200 of 4427 largest bound 3.3999787 limit 3.4000011 worst interior 1.3e-12 failed 0 328s
+400 of 4427 largest bound 3.3999787 limit 3.4000011 worst interior 1.3e-12 failed 0 648s
+600 of 4427 largest bound 3.3999787 limit 3.4000011 worst interior 1.3e-12 failed 0 954s
+800 of 4427 largest bound 3.3999787 limit 3.4000011 worst interior 1.3e-12 failed 0 1250s
+1000 of 4427 largest bound 3.3999868 limit 3.4000011 worst interior 1.0e-12 failed 0 1643s
+1200 of 4427 largest bound 3.3999868 limit 3.4000011 worst interior 1.0e-12 failed 0 2049s
+1400 of 4427 largest bound 3.3999962 limit 3.4000011 worst interior 1.0e-12 failed 0 2482s
+1600 of 4427 largest bound 3.3999962 limit 3.4000011 worst interior 1.0e-12 failed 0 2881s
+1800 of 4427 largest bound 3.3999962 limit 3.4000011 worst interior 1.0e-12 failed 0 3174s
+2000 of 4427 largest bound 3.3999962 limit 3.4000011 worst interior 1.0e-12 failed 0 3488s
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 48, in mapstar
+    return list(map(*args))
+  File "cert5.py", line 50, in one
+    bd,inn=judge(r[3],l,h,r[4],nb2,rng)
+           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "cert5.py", line 18, in judge
+    t2=v[k,2]+v[k,5]*(a-c[k]); assert t2.min()>-1e-7
+                                      ^^^^^^^^^^^^^^
+AssertionError
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "cert5.py", line 77, in <module>
+    for key,bd,inn,ok in pool.imap_unordered(one,L,chunksize=4):
+                         ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 451, in <genexpr>
+    return (item for chunk in result for item in chunk)
+                              ^^^^^^
+  File "/usr/local/lib/python3.13/multiprocessing/pool.py", line 873, in next
+    raise value
+AssertionError
