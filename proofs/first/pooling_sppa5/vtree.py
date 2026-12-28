@@ -5,7 +5,9 @@ A split is [pool, kind, index, al]: kind 1: share of terminal index in the deliv
  2. every end node: the LP is solved, its multipliers are taken, and the weak-duality value  l.b + sum_j min(0,c_j-(A'l)_j) ub_j  minus a bound of its whole rounding error is the proved value of the node.
     The rows sum_i q(i,l)=1 may be broken at a price, so every LP has a solution (this only weakens the relaxation).
 The proved bound is the smallest of these values.  Used from outside: ub_y_<b>.json, upper limits of some deliveries for points better than the cutoff and the total of the terminals that carry nothing then, ub_t_<b>.json (certified by chkrange_spp.py).
-vrows_<b>.npy: the rows of the network that are used (leaving out rows only weakens the relaxation)."""
+vrows_<b>.npy: the rows of the network that are used in the first pass (leaving out rows only weakens the relaxation).
+Second pass: the end nodes whose value stays below the target of the tree are computed again with all rows of the network; the larger of the two values counts (each is a proved one).
+SEED: random seed of the LP solver; every seed but 7 has its own file of values (check_<STAGE>_s<SEED>.jsonl)."""
 import sys,os,json,time,pickle,multiprocessing as mp
 import numpy as np, scipy.sparse as sp, highspy
 HERE=os.path.dirname(os.path.abspath(__file__))+'/'; U=2.**-53; PEN=1e5; inf=1e30
@@ -27,7 +29,7 @@ class Leaf:
     def __init__(s,m,rows=None):
         s.__dict__.update(m); s.A=s.A if rows is None else s.A[rows]; s.rhs=s.rhs if rows is None else s.rhs[rows]; S1=sp.csr_matrix((np.ones(s.nq),([l for l,i in s.qi],[s.nw+s.nz+j for j in s.qi.values()])),shape=(s.nL,s.n)); nL=s.nL          # sum q + e1 - e2 = 1 with prices PEN
         s.A=sp.vstack([sp.hstack([s.A,sp.csr_matrix((s.A.shape[0],2*nL))]),sp.hstack([S1,sp.identity(nL),-sp.identity(nL)])]).tocsr(); s.rhs=np.r_[s.rhs,np.ones(nL)]; s.c=np.r_[s.c,np.full(2*nL,PEN)]; s.ub=np.r_[s.ub,np.ones(nL),np.full(nL,25.)]; s.N_=s.n+2*nL; s.eq=np.zeros(len(s.rhs),bool); s.eq[-nL:]=True; s.m0=len(s.rhs); s.aA=abs(s.A)
-        s.P=[np.where(s.L==l)[0] for l in range(nL)]; s.Tl=[sorted(set(s.T[p].tolist())) for p in s.P]; s.Il=[sorted(set(s.I[p].tolist())) for p in s.P]; H=s.H=highspy.Highs(); H.setOptionValue('output_flag',False); H.setOptionValue('threads',1); H.setOptionValue('random_seed',7); H.setOptionValue('simplex_dual_edge_weight_strategy',1); lp=highspy.HighsLp(); C=s.A.tocsc(); lp.num_col_=s.N_; lp.num_row_=s.m0; lp.col_cost_=s.c; lp.col_lower_=np.zeros(s.N_); lp.col_upper_=s.ub; lp.row_lower_=np.where(s.eq,s.rhs,-inf); lp.row_upper_=s.rhs; lp.a_matrix_.format_=highspy.MatrixFormat.kColwise; lp.a_matrix_.start_=C.indptr; lp.a_matrix_.index_=C.indices; lp.a_matrix_.value_=C.data; H.passModel(lp); H.run(); s.stack=[]; s.nr=s.m0
+        s.P=[np.where(s.L==l)[0] for l in range(nL)]; s.Tl=[sorted(set(s.T[p].tolist())) for p in s.P]; s.Il=[sorted(set(s.I[p].tolist())) for p in s.P]; H=s.H=highspy.Highs(); H.setOptionValue('output_flag',False); H.setOptionValue('threads',1); H.setOptionValue('random_seed',int(os.environ.get('SEED','7'))); H.setOptionValue('simplex_dual_edge_weight_strategy',1); lp=highspy.HighsLp(); C=s.A.tocsc(); lp.num_col_=s.N_; lp.num_row_=s.m0; lp.col_cost_=s.c; lp.col_lower_=np.zeros(s.N_); lp.col_upper_=s.ub; lp.row_lower_=np.where(s.eq,s.rhs,-inf); lp.row_upper_=s.rhs; lp.a_matrix_.format_=highspy.MatrixFormat.kColwise; lp.a_matrix_.start_=C.indptr; lp.a_matrix_.index_=C.indices; lp.a_matrix_.value_=C.data; H.passModel(lp); H.run(); s.stack=[]; s.nr=s.m0; s.again=0; s.bst=[]; s.nsep=0; s.uw=np.array([min(s.UY[int(l),int(t)],s.pc[l]) for l,t in zip(s.L,s.T)]); s.jq=np.array([s.nw+s.nz+s.qi[int(l),int(i)] for l,i in zip(s.L,s.I)])
     def split(s,x,old):
         """rows of one split x=(pool,kind,index,al,side); side +1: share<=al.  Factor F = side*(share-al) <= 0"""
         l,k,e,al,sd=x; p=s.P[l]; g=lambda kk,ee,q: ((s.I[q]==ee) if kk==0 else (s.T[q]==ee)).astype(float); f=sd*(g(k,e,p)-al); R=[]
@@ -48,15 +50,42 @@ class Leaf:
         if s.nr>nr: s.H.deleteRows(s.nr-nr,np.arange(nr,s.nr,dtype=np.int32)); s.nr=nr
         for x in cuts[k:]:
             R=s.split(x,[y[0] for y in s.stack]); R=[(i[abs(v)>0],v[abs(v)>0],r) for i,v,r in R]; R=[q for q in R if len(q[0])]; st=np.cumsum([0]+[len(q[0]) for q in R]); s.H.addRows(len(R),np.full(len(R),-inf),np.array([q[2] for q in R],float),int(st[-1]),st[:-1].astype(np.int32),np.concatenate([q[0] for q in R]).astype(np.int32),np.concatenate([q[1] for q in R])); s.nr+=len(R); s.stack.append((x,R,s.nr))
-    def value(s,cuts):
-        s.goto(cuts); H=s.H; H.run()
-        if H.getModelStatus()!=highspy.HighsModelStatus.kOptimal: H.clearSolver(); H.run()
+    def start(s,cuts,nx,stop):
+        """only for speed: the solver forgets its basis when rows are taken out, so the basis is stored at the split where the way to the next end node (nx splits in common) leaves the present one, and every LP starts from the last stored basis on its way"""
+        S=s.bst
+        while S and (S[-1][0]>len(cuts) or S[-1][1]!=cuts[:S[-1][0]]): S.pop()
+        def warm():
+            if S: B=S[-1][2]; X=highspy.HighsBasis(); X.col_status=B.col_status; r=list(B.row_status); X.row_status=r+[highspy.HighsBasisStatus.kBasic]*(s.nr-len(r)); X.valid=True; s.H.setBasis(X)
+        if (S[-1][0] if S else 0)<nx<len(cuts): s.goto(cuts[:nx]); warm(); s.H.setOptionValue('objective_bound',stop); s.H.run(); S.append((nx,cuts[:nx],s.H.getBasis()))
+        s.goto(cuts); warm()
+    def bound(s,extra,stop=inf):
+        """weak-duality value of the LP as it stands, minus its rounding-error bound.  stop: the simplex method may end when its dual value has passed this number; whatever multipliers it leaves, the value computed here from them is a proved one"""
+        H=s.H; H.setOptionValue('objective_bound',stop); H.run(); ms=H.getModelStatus(); MS=highspy.HighsModelStatus
+        if ms==MS.kObjectiveBound:
+            v,er=s.weak(extra)
+            if v>=stop-.01: return v,er
+            s.again+=1; H.setOptionValue('objective_bound',inf); H.run(); ms=H.getModelStatus()
+        if ms!=MS.kOptimal: H.clearSolver(); H.setOptionValue('objective_bound',inf); H.run()
+        return s.weak(extra)
+    def weak(s,extra):
+        H=s.H
         y=np.array(H.getSolution().row_dual); a=y[:s.m0]; a=np.where(s.eq,a,np.minimum(a,0.)); r=s.c-s.A.T@a; mag=abs(s.c)+s.aA.T@abs(a); v=float(a@s.rhs); mv=float(abs(a)@abs(s.rhs)); k=s.m0
-        for x,R,e in s.stack:
+        for R in [q[1] for q in s.stack]+[extra]:
             for i,w,rh in R:
                 d=y[k]; k+=1
                 if d<0: r[i]-=d*w; mag[i]+=abs(d*w); v+=d*rh; mv+=abs(d*rh)
-        t=np.where(r<0,r*s.ub,0.); v+=float(t.sum()); er=4*(s.N_+k+50)*U*1.01*(mv+float((mag*s.ub).sum())); return v-er,er
+        assert k==len(y); t=np.where(r<0,r*s.ub,0.); v+=float(t.sum()); er=4*(s.N_+k+50)*U*1.01*(mv+float((mag*s.ub).sum())); return v-er,er
+    def value(s,cuts,goal=None,rounds=15,nx=0):
+        """proved value of a node.  If it is below the goal, violated rows w(i,l,t) <= u(l,t) q(i,l) are added (valid everywhere: w=q*y and y<=u), found here from the LP solution, and taken out again at the end"""
+        extra=[]; stop=inf if goal is None else goal+.02; s.start(cuts,nx,stop); v,er=s.bound(extra,stop)
+        for _ in range(rounds):
+            if goal is None or v>=goal: break
+            x=np.array(s.H.getSolution().col_value); d=x[:s.nw]-s.uw*x[s.jq]; k=np.where(d>1e-4)[0]; k=k[np.argsort(-d[k])][:60]
+            if len(k)==0: break
+            R=[(np.array([p,s.jq[p]]),np.array([1.,-s.uw[p]]),0.) for p in k]; s.H.addRows(len(R),np.full(len(R),-inf),np.zeros(len(R)),2*len(R),np.arange(0,2*len(R),2,dtype=np.int32),np.concatenate([q[0] for q in R]).astype(np.int32),np.concatenate([q[1] for q in R])); extra+=R; v2,e2=s.bound(extra,stop)
+            if v2>v: v,er=v2,e2
+        if extra: s.H.deleteRows(len(extra),np.arange(s.nr,s.nr+len(extra),dtype=np.int32)); s.nsep+=1
+        return v,er
 def read(out,stage):
     """replays the tree; returns the end nodes [splits, closed or open]"""
     front=[[]]; closed=[]; count=0
@@ -78,23 +107,37 @@ def read(out,stage):
         assert not items,'stage %d is not finished'%k; front=FR.get(k,[])
     return front,closed,count
 FR={}; TARGET={}
-def init(b): global LF; r=np.load(HERE+'vrows_%s.npy'%b) if os.path.exists(HERE+'vrows_%s.npy'%b) else None; LF=Leaf(model(b),r)
-def job(a): k,L=a; R=[LF.value(c) for c in L]; return k,[r[0] for r in R],max(r[1] for r in R)
+def init(b): global LF,LA,INST_; LA=None; INST_=b; r=np.load(HERE+'vrows_%s.npy'%b) if os.path.exists(HERE+'vrows_%s.npy'%b) else None; LF=Leaf(model(b),r)
+def common(a,b):
+    k=0
+    while k<min(len(a),len(b)) and a[k]==b[k]: k+=1
+    return k
+def job2(a):
+    """second pass: one end node with all rows"""
+    global LA
+    if LA is None: LA=Leaf(model(INST_))
+    k,c,g=a; v,e=LA.value(c,g); return k,v,e
+def job(a): k,L=a; R=[LF.value(c,g,nx=common(c,L[j+1][0]) if j+1<len(L) else 0) for j,(c,g) in enumerate(L)]; return k,[r[0] for r in R],max(r[1] for r in R)
 if __name__=='__main__':
     out,stage,nw=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); smp=int(sys.argv[4]) if len(sys.argv)>4 else 0; b=os.environ.get('INST','a5')
     for k,x in enumerate(json.load(open(out+'/targets.json'))): TARGET[k+1]=x
     t0=time.time(); front,closed,cnt=read(out,stage); print('tree complete: nodes',cnt,'closed',len(closed),'open',len(front),'%.0fs'%(time.time()-t0),flush=True); L=closed+front; ty=np.r_[np.zeros(len(closed),int),np.ones(len(front),int)]
     if smp: j=np.random.default_rng(1).choice(len(L),min(smp,len(L)),replace=False); j.sort(); L=[L[x] for x in j]; ty=ty[j]
-    o=sorted(range(len(L)),key=lambda k:L[k]); L=[L[k] for k in o]; ty=ty[o]          # neighbours in the tree follow each other, so most rows stay in the LP
-    V=np.full(len(L),np.nan); er=0.; t0=last=time.time(); f=out+'/check_%d%s.jsonl'%(stage,'_sample' if smp else ''); B_=200
+    o=sorted(range(len(L)),key=lambda k:L[k]); L=[(L[k],TARGET[stage if ty[k] else max(TARGET)]) for k in o]; ty=ty[o]          # neighbours in the tree follow each other, so most rows stay in the LP
+    V=np.full(len(L),np.nan); er=0.; t0=last=time.time(); sd=os.environ.get('SEED','7'); tag=('_s'+sd if sd!='7' else '')+('_sample' if smp else ''); f=out+'/check_%d%s.jsonl'%(stage,tag); B_=200
     if os.path.exists(f) and not smp:          # goes on after an interruption: finished blocks of the same tree
         for q in open(f):
             try: k,v,e,h=json.loads(q)
             except ValueError: continue
-            if h==len(L): V[k:k+len(v)]=v; er=max(er,e)
+            if h==len(L): V[k:k+len(v)]=np.fmax(V[k:k+len(v)],v); er=max(er,e)
     J=[(k,L[k:k+B_]) for k in range(0,len(L),B_) if not np.isfinite(V[k:k+B_]).all()]; g=open(f,'a'); g.write('\n')
     with mp.Pool(nw,initializer=init,initargs=(b,)) as po:
         for k,v,e in po.imap_unordered(job,J):
             V[k:k+len(v)]=v; er=max(er,e); g.write(json.dumps([k,v,e,len(L)])+'\n'); g.flush()
             if time.time()-last>60: last=time.time(); print('  %.0fs'%(time.time()-t0),int(np.isfinite(V).sum()),'of',len(L),'smallest closed %.4f open %.4f'%(np.nanmin(np.r_[V[ty==0],9e9]),np.nanmin(np.r_[V[ty==1],9e9])),flush=True)
-    assert np.isfinite(V).all(); g.close(); np.save(out+'/values_%d%s.npy'%(stage,'_sample' if smp else ''),V); print('PROVED VALUES: closed nodes >= %.4f, open nodes >= %.4f'%(np.min(np.r_[V[ty==0],9e9]),np.min(np.r_[V[ty==1],9e9])),'largest rounding-error bound %.1e'%er,'nodes checked',len(L),'of',len(closed)+len(front),'%.0fs'%(time.time()-t0))
+        assert np.isfinite(V).all(); low=[k for k in range(len(L)) if V[k]<L[k][1]]; print('first pass ended: %d of %d nodes below their target, smallest %.4f; now with all rows'%(len(low),len(L),V.min()),flush=True); d=0
+        for k,v,e in po.imap(job2,[(k,)+L[k] for k in low],chunksize=20):
+            V[k]=max(V[k],v); er=max(er,e); d+=1; g.write(json.dumps([k,[v],e,len(L)])+'\n')
+            if time.time()-last>60: last=time.time(); g.flush(); print('  %.0fs'%(time.time()-t0),d,'of',len(low),'with all rows; still below:',sum(V[j]<L[j][1] for j in low[:d]),flush=True)
+        if low: print('second pass ended: still below their target',sum(V[j]<L[j][1] for j in low),'smallest %.4f'%min(V[j] for j in low),flush=True)
+    g.close(); np.save(out+'/values_%d%s.npy'%(stage,tag),V); print('PROVED VALUES: closed nodes >= %.4f, open nodes >= %.4f'%(np.min(np.r_[V[ty==0],9e9]),np.min(np.r_[V[ty==1],9e9])),'largest rounding-error bound %.1e'%er,'nodes checked',len(L),'of',len(closed)+len(front),'%.0fs'%(time.time()-t0))

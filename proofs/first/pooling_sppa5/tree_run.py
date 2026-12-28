@@ -4,9 +4,10 @@ Nodes are only the list of their splits, so nothing else is needed to go on.  Pr
 Structure for the proof: OUTDIR/tree_<k>.jsonl: one line per processed open node: [id, preorder list of splits; leaf = 0 closed, 1 open at the target (gets the next free ids in order)]."""
 import json,multiprocessing as mp,lzma,signal
 from sbb import *
+SEP=int(os.environ.get('SEP','1')); SEPO=json.loads(os.environ.get('SEPO','{}'))
 OPT=dict(NC=int(os.environ.get('NC','10')),LOOK=int(os.environ.get('LOOK','3')),REL=int(os.environ.get('REL','2')),ITL=200)
 def init(b,CUT):
-    global W; signal.signal(signal.SIGINT,signal.SIG_IGN); P=build(b,CUT); P=mixes(P,P['cap'],False); P=slim(P,.005) if os.path.exists(HERE+'rowuse_%s.npz'%b) else P; W=BB(P,'at',**OPT); W.rule,W.ep='exp',float(os.environ.get('EP','12')); W.AL=int(os.environ.get('AL','0')); W.run(); W.B0=W.getb()
+    global W; signal.signal(signal.SIGINT,signal.SIG_IGN); P=build(b,CUT); P=mixes(P,P['cap'],False); P=slim(P,.005) if os.path.exists(HERE+'rowuse_%s.npz'%b) else P; W=BB(P,os.environ.get('KINDS','at'),**OPT); W.rule,W.ep='exp',float(os.environ.get('EP','12')); W.AL=int(os.environ.get('AL','0')); W.KE=float(os.environ.get('KE','0')); W.run(); W.B0=W.getb()
 def work(a):
     """depth first below one open node"""
     i,cuts,target,tmax=a; s=W; n0,t0=s.nlp,time.time(); out=[]; stack=[(cuts,None,-1e9)]; nn=0; lo=s.CUT
@@ -17,9 +18,15 @@ def work(a):
         s.cutdown(s.m0); s.add(cu); s.setb(B if B is not None else s.B0); v=max(v0,s.run()); nn+=1
         if v>=s.CUT: out.append(0); continue
         if v>=target: out.append([1,round(float(v),4)]); lo=min(lo,v); continue
-        x=np.array(s.H.getSolution().col_value); B=s.getb(); r=s.branch(v,cu,B,x)
+        x=np.array(s.H.getSolution().col_value)
+        if SEP:
+            v,cu,x=s.separate(v,cu,x,**SEPO)
+            if v>=s.CUT: out.append(0); continue
+            if v>=target: out.append([1,round(float(v),4)]); lo=min(lo,v); continue
+        B=s.getb(); r=s.branch(v,cu,B,x)
         if r is None: out.append([2,round(float(v),4)]); continue          # rank one: a true solution below CUT, or numerically so
         z,dv=r; sp_=(z[1],z[2],z[3],float(z[4])); out.append(sp_)
+        if SEP: cu,B=s.purge(cu,B)
         for j in (1,0): stack.append((cu+[sp_+((1,-1)[j],)],B,v+dv[j]))          # preorder: first share<=al, then share>=al
     return i,out,nn,s.nlp-n0,time.time()-t0,lo
 def leaves(cuts,out):

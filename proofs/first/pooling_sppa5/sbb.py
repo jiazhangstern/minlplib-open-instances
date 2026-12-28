@@ -11,17 +11,23 @@ def build(b,CUT):
     av=sys.argv; sys.argv=['x',b]; from gs import G; a=G(b); sys.argv=av; N=a.N; A=N.A.tocsc(); D=a.D; R=pickle.load(open(HERE+'rng_%s.pkl'%b,'rb')); assert R['cut']>=CUT-1e-9
     kw=np.where(np.array(R['RW'])>1e-7)[0]; kz=np.where(np.array(R['RZ'])[:,1]>1e-7)[0]; ys=np.unique(N.yi[kw]); ym={int(e):k for k,e in enumerate(ys)}; nw,ny,nz=len(kw),len(ys),len(kz); I=a.aq[N.qi[kw],0]; LL=a.aq[N.qi[kw],1]; YI=np.array([ym[int(e)] for e in N.yi[kw]]); yl=a.ay[ys,0]; yt=a.ay[ys,1]; m1=A.shape[0]
     Y=sp.csc_matrix((np.ones(nw),(YI,np.arange(nw))),shape=(ny,nw)); M=sp.vstack([sp.hstack([A[:,kw],sp.csc_matrix((m1,ny)),A[:,N.nw+kz]]),sp.hstack([Y,-sp.identity(ny),sp.csc_matrix((ny,nz))])]).tocsr(); keep=np.where(np.diff(M.indptr)>0)[0]; M=M[keep].tocsc(); M.sort_indices()
-    return dict(b=b,CUT=CUT,M=M,rl=np.r_[np.full(m1,-inf),np.zeros(ny)][keep],ru=np.r_[N.u,np.zeros(ny)][keep],c=np.r_[N.c[kw],np.zeros(ny),N.c[N.nw+kz]],ub=np.r_[np.array(R['RW'])[kw]+1e-6,np.array(R['RY'])[ys,1]+1e-6,np.array(R['RZ'])[kz,1]+1e-6],nw=nw,ny=ny,nz=nz,I=I,LL=LL,YI=YI,T=yt[YI],yl=yl,yt=yt,nS=a.nS,nL=a.nL,nT=a.nT,kw=kw,kz=kz,ys=ys,cap=np.asarray(D['pc'],float))
+    return dict(b=b,CUT=CUT,M=M,rl=np.r_[np.full(m1,-inf),np.zeros(ny)][keep],ru=np.r_[N.u,np.zeros(ny)][keep],c=np.r_[N.c[kw],np.zeros(ny),N.c[N.nw+kz]],ub=np.r_[np.array(R['RW'])[kw]+1e-6,np.array(R['RY'])[ys,1]+1e-6,np.array(R['RZ'])[kz,1]+1e-6],nw=nw,ny=ny,nz=nz,I=I,LL=LL,YI=YI,T=yt[YI],yl=yl,yt=yt,nS=a.nS,nL=a.nL,nT=a.nT,kw=kw,kz=kz,ys=ys,cap=np.asarray(D['pc'],float),link=np.r_[np.ones(a.nS),np.zeros(a.nL),np.ones(m1-a.nS-a.nL),np.zeros(ny)][keep]>0)
 def mixes(P,capL,full=True):
     """explicit mixes q(i,l): sum_i q=1, sum_t w(i,l,t)<=cap q(i,l), w(i,l,t)<=U(l,t) q(i,l)"""
     P=dict(P); nw,n=P['nw'],len(P['c']); QP=sorted({(int(l),int(i)) for l,i in zip(P['LL'],P['I'])}); ix={k:j for j,k in enumerate(QP)}; nq=len(QP); qe=np.array([ix[int(l),int(i)] for l,i in zip(P['LL'],P['I'])]); ql=np.array([l for l,i in QP]); Uy=P['ub'][nw:nw+P['ny']]
     E1=sp.csr_matrix((np.ones(nw),(qe,np.arange(nw))),shape=(nq,n)); r1=sp.hstack([E1,-sp.diags(capL[ql])]); r2=sp.hstack([sp.identity(nw),sp.csr_matrix((nw,n-nw)),sp.csr_matrix((-np.minimum(Uy[P['YI']],capL[P['LL']]),(np.arange(nw),qe)),shape=(nw,nq))]); r3=sp.hstack([sp.csr_matrix((P['nL'],n)),sp.csr_matrix((np.ones(nq),(ql,np.arange(nq))),shape=(P['nL'],nq))]); B=[sp.hstack([P['M'],sp.csr_matrix((P['M'].shape[0],nq))]),r1,r3]+([r2] if full else [])
-    P['M']=sp.vstack(B).tocsc(); P['M'].sort_indices(); k=nw if full else 0; P['rl']=np.r_[P['rl'],np.full(nq,-inf),np.ones(P['nL']),np.full(k,-inf)]; P['ru']=np.r_[P['ru'],np.zeros(nq),np.ones(P['nL']),np.zeros(k)]; P['c']=np.r_[P['c'],np.zeros(nq)]; P['ub']=np.r_[P['ub'],np.ones(nq)]; P['qix']={(l,i):n+j for (l,i),j in ix.items()}; P['capL']=capL; P['Uy']=Uy; return P
+    P['M']=sp.vstack(B).tocsc(); P['M'].sort_indices(); k=nw if full else 0; P['rl']=np.r_[P['rl'],np.full(nq,-inf),np.ones(P['nL']),np.full(k,-inf)]; P['ru']=np.r_[P['ru'],np.zeros(nq),np.ones(P['nL']),np.zeros(k)]; P['c']=np.r_[P['c'],np.zeros(nq)]; P['ub']=np.r_[P['ub'],np.ones(nq)]; P['qix']={(l,i):n+j for (l,i),j in ix.items()}; P['capL']=capL; P['Uy']=Uy; P['link']=np.r_[P['link'],np.zeros(P['M'].shape[0]-len(P['link']),bool)]; return P
 def slim(P,level):
     """keeps the rows that carry a price in more than the share `level` of the sampled nodes (dropping rows only weakens the relaxation); deliveries y that lose their defining row go too"""
-    d=np.load(HERE+'rowuse_%s.npz'%P['b']); P=dict(P); assert len(d['U'])==P['M'].shape[0]; k=np.where((d['U']>=level*d['n'])|(P['rl']==P['ru'])&(np.arange(len(d['U']))>=len(d['U'])-P['nL']))[0]; P['M']=P['M'].tocsr()[k].tocsc(); P['M'].sort_indices(); P['rl']=P['rl'][k]; P['ru']=P['ru'][k]; P['rowid']=k; return P
+    d=np.load(HERE+'rowuse_%s.npz'%P['b']); P=dict(P); assert len(d['U'])==P['M'].shape[0]; k=np.where((d['U']>=level*d['n'])|(P['rl']==P['ru'])&(np.arange(len(d['U']))>=len(d['U'])-P['nL']))[0]; P['M']=P['M'].tocsr()[k].tocsc(); P['M'].sort_indices(); P['rl']=P['rl'][k]; P['ru']=P['ru'][k]; P['link']=P['link'][k]; P['rowid']=k; return P
 def rd(x): return min(max(round(float(x),4),2e-4),1-2e-4)          # split values are stored with 4 digits, so they are rounded before the trial solves
-def isin(v,e): return np.isin(v,e) if isinstance(e,tuple) else v==e
+def pk4(e): return e if isinstance(e,tuple) else int(e)
+def finer(z,x,s):
+    """the split z with the share itself, seven digits instead of four"""
+    if z[2] not in (0,1): return None
+    p=s.PP[z[1]]; w=np.maximum(x[p],0); m=(s.T[p]==z[3]) if z[2]==1 else (s.I[p]==z[3]); return z[:4]+(min(max(round(float(w[m].sum()/w.sum()),7),1e-6),1-1e-6),)+z[5:]
+def isin(v,e): return np.asarray(e)[v] if isinstance(e,tuple) else (v==e).astype(float)          # e: one index, or a weight in [0,1] for every index
+def pk(z): return z[5] if len(z)>5 else z[3]
 class BB:
     qix=None
     def __init__(s,P,kinds='t',NC=16,ITL=60,LOOK=4,REL=4,DW=1):
@@ -29,27 +35,54 @@ class BB:
         H=s.H=highspy.Highs(); H.setOptionValue('output_flag',False); H.setOptionValue('threads',1); H.setOptionValue('simplex_dual_edge_weight_strategy',s.DW); lp=highspy.HighsLp(); lp.num_col_=s.n; lp.num_row_=s.m0; lp.col_cost_=s.c; lp.col_lower_=np.zeros(s.n); lp.col_upper_=s.ub; lp.row_lower_=s.rl; lp.row_upper_=s.ru; lp.a_matrix_.format_=highspy.MatrixFormat.kColwise; lp.a_matrix_.start_=s.M.indptr; lp.a_matrix_.index_=s.M.indices; lp.a_matrix_.value_=s.M.data; H.passModel(lp); H.setOptionValue('objective_bound',s.CUT); s.nr=s.m0
         s.PP=[np.where(s.LL==l)[0] for l in range(s.nL)]; s.PY=[np.where(s.yl==l)[0] for l in range(s.nL)]; s.PW=[np.where(s.YI==e)[0] for e in range(s.ny)]; s.PI=[[p[s.I[p]==i] for i in np.unique(s.I[p])] for p in s.PP]; s.pc={}          # pseudocosts (kind,l,idx,side) -> [sum of gain per unit, count]
         s.CB=highspy.HighsBasis
+        if s.qix is not None: s.qj=[(np.array([j for (l2,i),j in s.qix.items() if l2==l]),np.array([i for (l2,i),j in s.qix.items() if l2==l])) for l in range(s.nL)]; s.Mw=s.M.tocsr()[np.where(s.link)[0]][:,:s.nw].T.tocsr(); s.lk=np.where(s.link)[0]; s.qk=np.array([s.qix[int(l),int(i)] for l,i in zip(s.LL,s.I)]); s.Uk=np.minimum(s.Uy[s.YI],s.capL[s.LL])
+    def separate(s,v,cu,x,viol=.05,most=30,rounds=4,least=.3):
+        """adds violated rows w<=U q to the present node (rows of cu are in the LP) and solves again; returns value, items"""
+        for _ in range(rounds):
+            d=x[:s.nw]-s.Uk*x[s.qk]; k=np.where(d>viol)[0]
+            if len(k)==0: break
+            k=k[np.argsort(-d[k])][:most]; new=[(int(s.LL[j]),2,int(j),0.,0) for j in k]; s.add(new); cu=cu+new; v2=s.run()
+            if v2>=s.CUT: return v2,cu,None
+            x=np.array(s.H.getSolution().col_value); g=v2-v; v=max(v,v2)
+            if g<least: break
+        return v,cu,x
+    def purge(s,cu,B):
+        """drops the rows w<=Uq that carry no price; cu, basis -> cu, packed basis without them"""
+        rs=list(B.row_status); keep=[]; out=rs[:s.m0]; p=s.m0
+        for c,n in zip(cu,s.counts(cu)):
+            if c[1]==2 and rs[p]==BAS: p+=n; continue
+            keep.append(c); out+=rs[p:p+n]; p+=n
+        assert p==len(rs)==s.nr,(p,len(rs),s.nr); X=s.CB(); X.col_status=B.col_status; X.row_status=out; X.valid=True; return keep,X
+    def counts(s,cu):
+        R=[]; a={}
+        for l,kd,e,al,sg in cu:
+            if kd==2: R.append(1); continue
+            o=a.get((l,1-kd),0); a[l,kd]=a.get((l,kd),0)+1; R.append(o+(len(s.PI[l]) if kd==1 else 2*len(s.PY[l])+2))
+        return R
     # a split: (l,kind,idx,al,sg): kind 1 share of terminal idx in pool l, kind 0 share of source idx in the mix; sg=+1: share<=al, -1: share>=al
     def rows(s,cuts,old=()):
-        st=[0];idx=[];val=[];rh=[]; prev=list(old)
+        st=[0];idx=[];val=[];rh=[]; prev=list(old); s.cnt=[]
         def row(p,v,r=0.):
             k=abs(v)>1e-12; idx.append(p[k]); val.append(v[k]); st.append(st[-1]+int(k.sum())); rh.append(r)
         for cu in cuts:
             l,kd,e,al,sg=cu; p=s.PP[l]
+            if kd==2: row(np.array([e,s.qk[e]]),np.array([1.,-s.Uk[e]])); s.cnt.append(1); continue
+            n0=len(rh)
             if kd==0:
                 for y in s.PY[l]: q=s.PW[y]; row(q,sg*(isin(s.I[q],e)-al))
                 if s.qix is not None:          # (share-al)*(U-y)>=0 and (share-al)*(cap-Y)>=0 with the sign of the split
-                    j=np.array([s.qix[l,k] for k in (e if isinstance(e,tuple) else (e,))])
-                    for y in s.PY[l]: q=s.PW[y]; U=min(s.Uy[y],s.capL[l]); row(np.r_[q,j],np.r_[-sg*(isin(s.I[q],e)-al),np.full(len(j),sg*U)],sg*al*U)
-                    row(np.r_[p,j],np.r_[-sg*(isin(s.I[p],e)-al),np.full(len(j),sg*s.capL[l])],sg*al*s.capL[l]); row(j,np.full(len(j),float(sg)),sg*al)
+                    j,js=s.qj[l]; f=isin(js,e) if isinstance(e,tuple) else None
+                    if f is None: j=np.array([s.qix[l,e]]); f=np.ones(1)
+                    for y in s.PY[l]: q=s.PW[y]; U=min(s.Uy[y],s.capL[l]); row(np.r_[q,j],np.r_[-sg*(isin(s.I[q],e)-al),sg*U*f],sg*al*U)
+                    row(np.r_[p,j],np.r_[-sg*(isin(s.I[p],e)-al),sg*s.capL[l]*f],sg*al*s.capL[l]); row(j,sg*f,sg*al)
             else:
                 for q in s.PI[l]: row(q,sg*(isin(s.T[q],e)-al))
             f=None
             for l2,k2,e2,a2,s2 in prev:
-                if l2==l and k2!=kd:
+                if l2==l and k2!=kd and k2!=2:
                     if f is None: f=sg*(isin(s.I[p] if kd==0 else s.T[p],e)-al)
                     row(p,-f*(s2*(isin(s.I[p] if k2==0 else s.T[p],e2)-a2)))
-            prev.append(cu)
+            prev.append(cu); s.cnt.append(len(rh)-n0)
         return st,idx,val,rh
     def add(s,cuts,old=()):
         if not cuts: return
@@ -68,7 +101,8 @@ class BB:
     @staticmethod
     def pack(B): return bytes(SI[x] for x in B.col_status),bytes(SI[x] for x in B.row_status)
     def unpack(s,b): X=s.CB(); X.col_status=[ST[k] for k in b[0]]; X.row_status=[ST[k] for k in b[1]]; X.valid=True; return X
-    def cands(s,x):
+    TOP=4; TH=1
+    def cands(s,x,lam=None):
         w=np.maximum(x[:s.nw],0); y=np.bincount(s.YI,w,s.ny); C=[]
         for l in range(s.nL):
             E=s.PY[l][y[s.PY[l]]>1e-5]
@@ -76,36 +110,51 @@ class BB:
             W=np.zeros((s.nS,s.nT)); p=s.PP[l]; W[s.I[p],s.T[p]]=w[p]; r=W.sum(1); ct=W.sum(0); F=r.sum(); Dv=abs(W-np.outer(r,ct)/F)          # distance to rank one
             if Dv.sum()<1e-6*F: continue
             if 't' in s.kinds: d=Dv.sum(0); C+=[(d[t],l,1,int(t),rd(ct[t]/F)) for t in np.where(d>1e-3)[0]]
-            if 'T' in s.kinds or 'A' in s.kinds:
-                U_,S_,V_=np.linalg.svd(W-np.outer(r,ct)/F,full_matrices=False); u=U_[:,0]; vv=V_[0]
-                if 'T' in s.kinds:
-                    g=(vv>0)&(ct>1e-7); k=np.where(g)[0]
-                    if 1<len(k)<(ct>1e-7).sum()-1: C.append((abs((W[:,k].sum(1)-r*ct[k].sum()/F)).sum(),l,1,tuple(int(t) for t in k),ct[k].sum()/F))
-                if 'A' in s.kinds:
-                    g=(u>0)&(r>1e-7); k=np.where(g)[0]
-                    if 1<len(k)<(r>1e-7).sum()-1: C.append((abs((W[k].sum(0)-ct*r[k].sum()/F)).sum(),l,0,tuple(int(i) for i in k),r[k].sum()/F))
+            if 'f' in s.kinds or 'g' in s.kinds:
+                V=np.full((s.nS,s.nT),np.nan); V[s.I[p],s.T[p]]=-(s.c[p]-s.Mw[p]@lam); dW=W-np.outer(r,ct)/F
+                for kd,nm in ((0,'f'),(1,'g')):
+                    if nm not in s.kinds: continue
+                    Z,D_,own,oth=(V,dW,r,ct) if kd==0 else (V.T,dW.T,ct,r)          # Z: rows = the side whose shares are weighted
+                    use=np.where(oth>1e-2*F)[0]; use=use[np.argsort(-oth[use])][:s.TOP]; ex=np.unique(s.I[p] if kd==0 else s.T[p])
+                    for a_ in range(len(use)):
+                        for b_ in range(a_+1,len(use)):
+                            f=Z[ex,use[a_]]-Z[ex,use[b_]]; ok=np.isfinite(f)
+                            if ok.sum()<2: continue
+                            lo,hi=f[ok].min(),f[ok].max(); f=np.where(ok,f,np.where(np.isfinite(Z[ex,use[a_]]),hi,lo))
+                            if hi-lo<1e-6: continue
+                            g=np.zeros(len(Z)); g[ex]=np.round((f-lo)/(hi-lo),3); dv=abs(g@D_).sum()
+                            if dv<1e-3: continue
+                            m=rd(g@own/F); th=-lo/(hi-lo); g=tuple(float(q) for q in g); key=(nm,int(use[a_]),int(use[b_])); C.append((dv,l,kd,g,m,key))
+                            if .002<th<.998 and abs(th-m)>.03 and s.TH: C.append((dv,l,kd,g,rd(th),key+(0,)))
             if 'a' in s.kinds: d=Dv.sum(1); C+=[(d[i],l,0,int(i),rd(r[i]/F)) for i in np.where(d>1e-3)[0]]
         return C
     def branch(s,v,cuts,B,x):
         """chooses the split: known pseudocosts order the list, trial solves decide; returns (split,gains) or None if the point has rank one"""
-        C=s.cands(x)
+        lam=np.array(s.H.getSolution().row_dual)[s.lk] if 'f' in s.kinds or 'g' in s.kinds else None; C=s.cands(x,lam)
+        have={(c[0],c[1],pk4(c[2]),c[3]) for c in cuts if c[1]!=2}          # a split of the path is not made twice (it would change nothing); a finer value is taken instead
+        if have: C=[z for z in (z if (z[1],z[2],pk4(z[3]),z[4]) not in have else finer(z,x,s) for z in C) if z is not None and (z[1],z[2],pk4(z[3]),z[4]) not in have]
         if not C: return None
+        s.epv=min(s.ep,s.KE*max(s.CUT-v,1e-6)) if s.KE else s.ep
         me=[ (lambda z:(z[0]/z[1]) if z[1] else None)([sum(q[0] for k,q in s.pc.items() if k[3]==sd),sum(q[1] for k,q in s.pc.items() if k[3]==sd)]) for sd in (1,-1)]; L=[]
         for z in C:
             g=[]; rel=9
-            for sd,mm in zip((1,-1),me): q=s.pc.get((z[1],z[2],z[3],sd)); n=q[1] if q else 0; rel=min(rel,n); g.append(z[0]*((q[0]+ (mm or 1.))/(n+1) if q else (mm or 1.)))
+            for sd,mm in zip((1,-1),me): q=s.pc.get((z[1],z[2],pk(z),sd)); n=q[1] if q else 0; rel=min(rel,n); g.append(z[0]*((q[0]+ (mm or 1.))/(n+1) if q else (mm or 1.)))
             L.append((max(min(g[0],s.CUT-v),.05)*max(min(g[1],s.CUT-v),.05),rel,z,g))
         L.sort(key=lambda q:-q[0]); base=s.nr; best=None; bad=0
         if s.rule=='dev' and s.NC==1:
             L.sort(key=lambda q:-q[2][0])
         if s.rule in ('dev','devprod') and s.NC>1: L.sort(key=lambda q:-q[2][0])
         for k,(e,rel,z,g) in enumerate(L[:s.NC] if s.NC>0 else L):
-            dv=[]
-            for sg in (1,-1):
-                s.add([(z[1],z[2],z[3],z[4],sg)],cuts); s.setb(B); q=s.run(s.ITL); d=min(q,s.CUT)-v; dv.append(max(d,0.)); s.cutdown(base); r=s.pc.setdefault((z[1],z[2],z[3],sg),[0.,0]); r[0]+=dv[-1]/z[0]; r[1]+=1
+            dv=[None,None]; won=True
+            for jj in ((0,1) if g[0]<=g[1] else (1,0)):          # the half with the smaller expected gain first
+                sg=(1,-1)[jj]; s.add([(z[1],z[2],z[3],z[4],sg)],cuts); s.setb(B); q=s.run(s.ITL); d=max(min(q,s.CUT)-v,0.); dv[jj]=d; s.cutdown(base); r=s.pc.setdefault((z[1],z[2],pk(z),sg),[0.,0]); r[0]+=d/z[0]; r[1]+=1
                 if r[1]>40: r[0]*=.5; r[1]//=2
-            sc=s.score(dv,z)
-            if best is None or sc>best[0]: best=(sc,z,dv); bad=0
+                if s.SKIP and dv[1-jj] is None and best is not None and s.score([d,s.CUT-v],z)<=best[0]: won=False; break          # cannot win any more, whatever the other half gives
+            if won:
+                sc=s.score(dv,z)
+                if s.SKIP and v+min(dv)>=s.CUT-1e-9: best=(sc,z,dv); break          # both halves are closed
+                won=best is None or sc>best[0]
+            if won: best=(sc,z,dv); bad=0
             else:
                 bad+=1
                 if bad>=s.LOOK and (k+1>=len(L[:s.NC] if s.NC>0 else L) or L[k+1][1]>=s.REL): break
@@ -117,14 +166,14 @@ class BB:
                 z2=(z[0],l,kd,e,a2); sc=s.score(dv,z2)
                 if sc>best[0]: best=(sc,z2,dv)
         return best[1],best[2]
-    rule='prod'; ep=.05; AL=0
+    rule='prod'; ep=.05; AL=0; SKIP=1; KE=0.; epv=None          # KE: the scale of the rule 'exp' is at most KE times the gap that is left (0: fixed scale ep)
     def score(s,dv,z):
         a,b=max(dv[0],0),max(dv[1],0)
         if s.rule=='prod': return max(a,s.ep)*max(b,s.ep)
         if s.rule=='min': return min(a,b)+.1*max(a,b)
         if s.rule=='dev': return z[0]                                   # only the distance to rank one
         if s.rule=='devprod': return z[0]**2*(max(a,s.ep)*max(b,s.ep))**.5
-        if s.rule=='exp': return -(np.exp(-a/s.ep)+np.exp(-b/s.ep))      # estimated tree sizes, ep = gain for a factor e
+        if s.rule=='exp': e=s.epv or s.ep; return -(np.exp(-a/e)+np.exp(-b/e))      # estimated tree sizes, ep = gain for a factor e
     def dive(s,rng,kap=30.):
         """Knuth estimate of the size of the whole tree below the root: random child with probability ~exp(-gain/kap)"""
         cuts,B,v,w,tot=[],None,-1e9,1.,0.; d=0

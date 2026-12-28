@@ -2,6 +2,15 @@
 
 ## 28 December 2026
 
+**Second update of the day: 338 of 522 instances closed (before 334).** No earlier proof known to us for the new ones.
+
+- `gabriel10` (maximisation): 238.355914, upper bound 238.37971, relative gap 9.98e-5 (`proofs/first/gabriel10/core/`). Evidence class S (solver). This is a new computation after the withdrawal described below: every cut was checked with a separate program, and random feasible plans were tested against all rows.
+- `pooling_sppa5pq`, `pooling_sppa5stp`, `pooling_sppa5tp`: -27922.0748, lower bound -27924.8001, relative gap 9.76e-5 (`proofs/first/pooling_sppa5/`). All 3,642,226 end nodes of the search tree certified, in two full runs on two computers.
+- `gabriel09` (maximisation, stays open): upper bound 131.408624 (before 133.392056; `proofs/first/gabriel09/`), computed again with the corrected program and tested in the same way.
+- `mpbp_33` (closed on 27 December): programs and logs of a further test added; no row of the relaxation is violated by about 3,000 feasible plans.
+
+First update of the day:
+
 **Correction.** Two upper bounds published on 27 December are withdrawn: 131.335227 for `gabriel09` and 238.62211 for `gabriel10`. The program that made the cuts for the first delivery of a tank kept only one of two coefficients when a flow counted twice, so some cuts removed feasible plans. Our repeats used the same program and could not show this. The bounds from before are valid again and do not use these cuts: 133.392056 for `gabriel09` and 238.818001 for `gabriel10`. The programs of the withdrawn bounds are removed (they are in the history of this repository). The solutions are correct. No closed instance is affected.
 
 Still 334 of 522 instances closed. Better results for instances that stay open here:
