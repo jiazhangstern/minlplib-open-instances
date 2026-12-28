@@ -2,7 +2,13 @@
 
 ## 27 December 2026
 
-334 of 522 instances closed.
+Still 334 of 522 instances closed. Better results for three instances that stay open:
+
+- `densitymod`: lower bound 0.045 (before 0.04) (`proofs/first/densitymod/`).
+- `kall_ellipsoids_tc05a`: lower bound 32.39 (before 31.9) (`proofs/first/kall_ellipsoids_tc05a/`). Its literature label changes from P to N, because both of our values are better than the published ones.
+- `gabriel10` (maximisation): solution 238.308362 (before 238.22) (`proofs/first/gabriel10/`).
+
+Earlier the same day: 334 of 522 instances closed.
 
 New: `glider400` (distance at most 3920272.853 m, best solution 3919914.562 m, gap 9.14e-5; before only the library's bound of 10000250 m). No earlier proof known to us (`proofs/first/glider/`). The coverage check and the three slices next to the best step length were repeated on a second computer; the other six slices were computed once.
 

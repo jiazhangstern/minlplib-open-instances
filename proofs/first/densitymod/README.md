@@ -1,4 +1,4 @@
-# densitymod: lower bound 0.04 (class: floating point), best point 0.0609098307
+# densitymod: lower bound 0.045 (class: floating point), best point 0.0609098307
 
 **Not closed.** The library lists the lower bound 0.
 
@@ -15,9 +15,11 @@ Python with numpy and pandas; `get_data.py` in the main folder fetches the model
     python reduce.py dm.bin
     bash mk.sh tree                     # processor with AVX-512
     bash mk.sh tree portable            # any other processor
-    ./tree run h040 .04 1 20000 1 1 2    # name, target, threads, tasks, three branching settings; finished tasks are in h040.log, a new start continues
+    ./tree run h045 .045 1 30000 1 6 2   # name, target, threads, tasks, three branching settings; finished tasks are in h045.log, a new start continues
 
-`logs/t040.out`: first computer, 2,887,302 nodes and 2,887,303 cut leaves. `logs/second_machine/h040.out`: second computer, 2,896,357 nodes and 2,896,358 cut leaves, about 100 minutes on one thread, with plain loops instead of AVX-512 and **another program for the bound** (`portable/mycert.cpp`). The trees differ slightly because the multipliers do. The earlier bound 0.03 (`./tree run h030 .03 1 1500 1 1 2`, 680,460 cut leaves, a quarter of an hour) was proved in the same way on both computers and once more with another branching order (`logs/t030_order1.out`).
+`logs/t045.out`: first computer, 6,094,371 nodes and 6,094,372 cut leaves, 203,124 nodes branched on positions; `logs/t045_order1.out`: the same bound with another branching order, 13,037,317 nodes and 13,037,318 cut leaves. `logs/second_machine/h045.out`: second computer, 6,094,370 nodes and 6,094,371 cut leaves, about four hours on one thread of a busy machine, with plain loops instead of AVX-512 and **another program for the bound** (`portable/mycert.cpp`).
+
+The earlier bound 0.04 (`./tree run h040 .04 1 20000 1 1 2`): `logs/t040.out`: first computer, 2,887,302 nodes and 2,887,303 cut leaves. `logs/second_machine/h040.out`: second computer, 2,896,357 nodes and 2,896,358 cut leaves, about 100 minutes on one thread, with plain loops instead of AVX-512 and **another program for the bound** (`portable/mycert.cpp`). The trees differ slightly because the multipliers do. The earlier bound 0.03 (`./tree run h030 .03 1 1500 1 1 2`, 680,460 cut leaves, a quarter of an hour) was proved in the same way on both computers and once more with another branching order (`logs/t030_order1.out`).
 
 ## Checks
 - `sound.cpp` (`logs/sound.txt`): for real configurations the bound of nodes that contain them never exceeds the true misfit. Paths to the best point are never cut with a target above its value (0.0610) and always with one below it (0.0608).
