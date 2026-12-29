@@ -56,7 +56,7 @@ class BC(BB):
         for l,t in s.arcs:
             c=s.CS.sep(g,l,byl.get(l,()),s.LMS,s.TOL,s.TOL,sub=(t,))
             if c is not None and c['vio']>s.TOL*.5: R.append(c)
-        for l in range(s.nL):
+        for l in range(s.nL if s.LMP else 0):
             c=s.CS.sep(g,l,byl.get(l,()),s.LMP,s.TOL,s.TOL)
             if c is not None and c['vio']>s.TOL*.5: R.append(c)
         s.tcut+=time.time()-t0; s.ncut+=len(R); s.nround+=1; return R
