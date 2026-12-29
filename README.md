@@ -17,7 +17,7 @@ Baseline: the *best* bound of any solver on the live library pages of 22 Decembe
 | of these, already closed by at least one solver in the library | 131 |
 | of these, solved before only in the literature, as far as we found | 96 |
 | of these, no earlier proof or claimed solution known to us | 111 |
-| not closed, but best solution or bound known to us improved (for 3 of them there are outside claims of better values that we could not check, code C below) | 52 |
+| not closed, but best solution or bound known to us improved (for 3 of them there are outside claims of better values that we could not check, code C below) | 55 |
 
 "No earlier proof known to us" means that a search for each instance found none. It is not a claim that none exists. Corrections are welcome: please open an issue.
 
@@ -79,7 +79,7 @@ If a repeat fails, the instance is taken off the closed list and the change is r
 | `programs/` | programs of the first session, with the certificates that are stored |
 | `commands/` | the logged shell commands that recorded results; several proofs are short programs inside these files |
 | `logs/` | output of the runs |
-| `proofs/first/` | proof folders of `popdynm50`, `popdynm100`, `popdynm200`, `ex8_3_7`, `elec50`, `elec100`, `elec200`, `mpbp_05`, `waterund01`, `waterund17`, `waterund18`, `nuclearva`, `nuclearve`, `nuclearvf`, `gabriel10` and `pooling_sppa5` (all versions), of the bounds for `nuclear14`, `nuclear25`, `nuclear49` and for `arki0002`, `kall_ellipsoids_tc05a`, `ex8_3_8`, `gabriel09`, `pooling_sppb2` (all versions), `mpbp_21`, `mpbp_30`, `mpbp_33`, `mpbp_34`, `waterund32`, `space960`, `densitymod`, `topopt-mbb_60x40_50` and `topopt-cantilever_60x40_50`, and the repeats of SCIP-based closures (programs, logs, README) |
+| `proofs/first/` | proof folders of `popdynm50`, `popdynm100`, `popdynm200`, `ex8_3_7`, `elec50`, `elec100`, `elec200`, `mpbp_05`, `waterund01`, `waterund17`, `waterund18`, `nuclearva`, `nuclearve`, `nuclearvf`, `gabriel10` and `pooling_sppa5` (all versions), of the bounds for `nuclear14`, `nuclear25`, `nuclear49` and for `arki0002`, `kall_ellipsoids_tc05a`, `ex8_3_8`, `gabriel09`, `pooling_sppb0` and `pooling_sppb2` (all versions), `mpbp_21`, `mpbp_30`, `mpbp_33`, `mpbp_34`, `waterund32`, `space960`, `densitymod`, `topopt-mbb_60x40_50` and `topopt-cantilever_60x40_50`, and the repeats of SCIP-based closures (programs, logs, README) |
 | `proofs/second/` | packages of the second session, each with a README, certificates, checks and logs |
 
 Column `solution_source` says whether a solution is the library's point or was found in this project.
