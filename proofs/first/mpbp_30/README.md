@@ -1,6 +1,6 @@
-# mpbp_30: upper bound 8290 (class: solver), best point 8216.6070
+# mpbp_30: upper bound 8290 (class: solver), best point 8219.1803
 
-**Not closed** (relative gap 8.9e-3). The best values published elsewhere are 8331.8982 (bound) and 8162.3218 (point).
+**Not closed** (relative gap 8.6e-3). The best values published elsewhere are 8331.8982 (bound) and 8162.3218 (point).
 
 **Relaxation** (`programs/cls.py`, function `buildc`, `MC=1`). Linear mixed-integer model:
 - amounts in the tanks and on every transfer, one on/off variable per transfer, no filling and emptying of a tank in the same period, supplies, demands, minimum and maximum transfer size;
