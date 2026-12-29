@@ -1,5 +1,12 @@
 # Changelog
 
+## 29 December 2026
+
+Still 338 of 522 instances closed. Better bound for an instance that stays open:
+
+- `pooling_sppb2pq`, `pooling_sppb2stp`, `pooling_sppb2tp`: lower bound -55250.0881 (before -55892.80, the best one listed in the library for the three versions); best solution -54652.9726, relative gap 1.1 % (before 2.3 %). All 351,386 end nodes of the search tree certified, in two full runs on two computers (`proofs/first/pooling_sppb2/`).
+- `proofs/first/pooling_sppa5/`: six modules added that `prep.py` needs (it prepares the search); the check of the proof did not need them.
+
 ## 28 December 2026
 
 **Second update of the day: 338 of 522 instances closed (before 334).** No earlier proof known to us for the new ones.
