@@ -1,5 +1,11 @@
 # Changelog
 
+## 30 December 2026
+
+Still 338 of 522 instances closed. Better result for instances that stay open:
+
+- `pooling_sppc1pq`, `pooling_sppc1stp`, `pooling_sppc1tp`: lower bound -112200 (before -117066.38, the best one listed in the library for the three versions); best solution -104095.8354, relative gap 7.79 % (before 12.46 %). Same method as for `pooling_sppc0` (`proofs/first/pooling_sppc1/`).
+
 ## 29 December 2026
 
 Still 338 of 522 instances closed. Better results for instances that stay open:

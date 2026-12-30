@@ -1,0 +1,2 @@
+"""keeps the tight cuts of a root run and the newest KEEP others:  filt.py IN OUT KEEP"""
+import pickle,sys; q=pickle.load(open(sys.argv[1],'rb')); n=len(q['cuts']); B=set(q['base']); K=int(sys.argv[3]); rest=[j for j in range(n) if j not in B][-K:]; o=sorted(B)+rest; q['cuts']=[q['cuts'][j] for j in o]; q['base']=list(range(len(B))); pickle.dump(q,open(sys.argv[2],'wb')); print(n,'->',len(o),'tight',len(B))
