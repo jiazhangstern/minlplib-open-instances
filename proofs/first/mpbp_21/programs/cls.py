@@ -67,6 +67,7 @@ def buildc(cm,spec,inner=False,sh=True,extra=(),only=None,allow=None,pen=0.,th=0
         for t in range(E[b],T):
             In=IN.get((b,t),[]); Out=OUT.get((b,t),[]); pr=t>E[b]; m.row([(I[b,t],1)]+([(I[b,t-1],-1)] if pr else [])+[(f[i],-1) for i in In]+[(f[i],1) for i in Out],0,0)
             if In: m.row([(f[i],1) for i in In]+[(y[b,t],-min(cm.cap[b,t],sum(cm.arcs[i][6] for i in In)))],-inf,0)
+            if In and YIN: m.row([(z[i],1) for i in In]+[(y[b,t],-1)],0,inf)          # y = 1 only with a transfer into b: otherwise the earliest-schedule rule below can be avoided
             if Out: m.row([(f[i],1) for i in Out]+[(y[b,t],cm.cap[b,t-1])],-inf,cm.cap[b,t-1]); m.row([(f[i],1) for i in Out]+[(I[b,t-1],-1)],-inf,0)
     for d in cm.Dn:
         for t in range(T):
@@ -149,9 +150,9 @@ def buildc(cm,spec,inner=False,sh=True,extra=(),only=None,allow=None,pen=0.,th=0
         # thresholds written as mV1,V2,..: one on/off variable per tank content (quality at least V / at most V), big-M rows, no extra flow variables
         w_=spec.split('/')[q].split(';'); La=layers(cm); w_=w_*(max(La.values())+1) if len(w_)==1 else w_; m.thr=getattr(m,'thr',{})
         for b in cm.B:
-            e=w_[La[b]]
-            if e[:1]!='m': continue
-            V=sorted({u for u in U if u<hi} if e[1:]=='L' else {float(v) for v in e[1:].split(',')}); W={}
+            e=w_[La[b]]; vb=set(getattr(cm,'VV',{}).get((q,b),()))
+            if e[:1]!='m' and not vb: continue
+            V=sorted((set() if e[:1]!='m' else {u for u in U if u<hi} if e[1:]=='L' else {float(v) for v in e[1:].split(',')})|vb); W={}      # cm.VV: further thresholds of single tanks
             for t in range(E[b],T):
                 if not any(IN.get((b,s)) for s in range(E[b],t+1)): continue
                 for j,v in enumerate(V):
@@ -171,7 +172,7 @@ def buildc(cm,spec,inner=False,sh=True,extra=(),only=None,allow=None,pen=0.,th=0
                         for j in range(len(V)+1) if MC else ():
                             a_,b2=g[j],g[j+1]; de=b2-a_; Mb=cp*(hi-lo); act=([(W[t,j-1],Mb)] if j else [])+([(W[t,j],-Mb)] if j<len(V) else []); r0=Mb if j else 0.
                             m.row([(x,-1),(v_,(a_-lo)+de),(QI[b,t],1.),(I[b,t],-(a_-lo))]+act,-inf,de*cp+r0+th); m.row([(x,1),(v_,-(b2-lo)+de),(QI[b,t],-1.),(I[b,t],(b2-lo))]+act,-inf,de*cp+r0+th)
-                if MC:      # proportional outflow, McCormick rows inside every interval of thresholds (work/README of the session): e*content = p*flow, content <= capacity
+                if MC or (8,b) in getattr(cm,'VV',{}):      # (key (8,b) of cm.VV: these rows for tank b only) proportional outflow, McCormick rows inside every interval of thresholds (work/README of the session): e*content = p*flow, content <= capacity
                     g=[lo]+V+[hi]
                     for i in OUT.get((b,t+1),[]):
                         F=min(cm.arcs[i][6],cp); R=F/cp; Mb=F*(hi-lo)
@@ -198,9 +199,14 @@ def buildc(cm,spec,inner=False,sh=True,extra=(),only=None,allow=None,pen=0.,th=0
     if sh:
         for o in extra:
             k,lo,hi=o.split(':'); lo,hi=float(lo),float(hi)
-            fl={'T':lambda a:True,'S':lambda a:a[1] in D.S,'B':lambda a:a[1] in cm.B and a[2] in cm.B,'D':lambda a:a[2] in cm.Dn}[k[0]]; te=int(k[1:]) if k[1:] else 999
-            L=[(z[i],1) for i in keep if fl(cm.arcs[i]) and cm.arcs[i][3]<=te]; m.row(L,lo,hi)
+            fl={'I':lambda a:a[2]==int(k[1:]),'O':lambda a:a[1]==int(k[1:]),'C':lambda a:a[2]==int(k[1:]),'T':lambda a:True,'S':lambda a:a[1] in D.S,'B':lambda a:a[1] in cm.B and a[2] in cm.B,'D':lambda a:a[2] in cm.Dn}[k[0]]; te=int(k[1:]) if k[1:] and k[0] not in 'IOC' else 999      # I7, O7: transfers into, out of tank 7;  C8: deliveries to customer 8 (in the model with one end stage only the periods up to the last supply)
+            L=[(z[i],1) for i in keep if fl(cm.arcs[i]) and cm.arcs[i][3]<=te]
+            if o[:2]=='T:' and lo==hi and (SLACK or os.environ.get('SLACK')=='1'):          # exactly T transfers -> at most T, but the fixed cost of T is always paid: no plan with T transfers changes its value, and the relaxation need not invent useless transfers to reach the number
+                c_={round(float(cm.cb[i]),9) for i in keep}; assert len(c_)==1; L.append((m.var(0,hi,c_.pop()),1))
+            m.row(L,lo,hi)
     m.f=f;m.z=z;m.y=y;m.inv=I;m.keep=keep;m.IN=IN;m.OUT=OUT; return m
+SLACK=False
+YIN=os.environ.get('YIN','1')=='1'
 def design(cm,m,x):
     n=len(cm.arcs); z=[0]*n; f=np.zeros(n)
     for i in m.keep: z[i]=int(x[m.z[i]]>.5); f[i]=x[m.f[i]] if z[i] else 0.

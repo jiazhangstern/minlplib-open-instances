@@ -1,11 +1,11 @@
 # mpbp_05, mpbp_21, mpbp_30: upper bounds and better points (class: solver)
 
-None of the three is closed by this folder; the proofs that close `mpbp_05` and `mpbp_30` are in `../mpbp_05/` and `../mpbp_30/`.
+None of the three is closed by this folder; the proofs that close them are in `../mpbp_05/`, `../mpbp_21/` and `../mpbp_30/`.
 
 | instance | upper bound | best point |
 |---|---|---|
 | mpbp_05 | 7708.41 | 7676.156 |
-| mpbp_21 (now 12571, see `../mpbp_21/`) | 12603.70 | 12522.939962 |
+| mpbp_21 (now 12524.181, see `../mpbp_21/`) | 12603.70 | 12522.939962 |
 | mpbp_30 | 8348.95 | 8229.903663 |
 
 `mpbp_05` is solved in Ovalle, Bhatia, Laird, Grossmann, Ind. Eng. Chem. Res. 65(7), 2026 (7676.6339 / 7676.1563). For `mpbp_30` the bound 8348.95 is replaced by 8230.711, see `../mpbp_30/`; the bound published there is 8331.8982. For `mpbp_21` both of our values are better than the published 12692.4159 / 12396.4476.
