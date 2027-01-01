@@ -6,6 +6,8 @@ Still 339 of 522 instances closed. Better solution for an instance that stays op
 
 - `mpbp_21` (maximisation): solution 12522.939962 (before 12501.378572; 12514.196288, 12516.608313 and 12519.623288 earlier the same day); gap 0.38 % with the bound 12571.
 
+Two corrections of the text, no result changes: the report and the README now say that 15 of the 18 closed `mpbp` instances rest on SCIP; `mpbp_05`, `mpbp_30` and `mpbp_33` are closed with linear mixed-integer relaxations solved by HiGHS.
+
 ## 31 December 2026
 
 Latest update of the day: still 339 of 522 instances closed. Better solution for an instance that stays open:
