@@ -4,7 +4,7 @@
 
 Still 339 of 522 instances closed. Better solution for an instance that stays open:
 
-- `mpbp_21` (maximisation): solution 12519.623288 (before 12501.378572; 12514.196288 and 12516.608313 earlier the same day); gap 0.41 % with the bound 12571.
+- `mpbp_21` (maximisation): solution 12522.939962 (before 12501.378572; 12514.196288, 12516.608313 and 12519.623288 earlier the same day); gap 0.38 % with the bound 12571.
 
 ## 31 December 2026
 

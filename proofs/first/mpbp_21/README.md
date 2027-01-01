@@ -1,6 +1,6 @@
-# mpbp_21: upper bound 12571 (class: solver), best point 12519.623288
+# mpbp_21: upper bound 12571 (class: solver), best point 12522.939962
 
-**Not closed** (relative gap 4.10e-3). It replaces the bound 12603.68, which came from the same kind of model without any quality (`../mpbp_bounds/`).
+**Not closed** (relative gap 3.84e-3). It replaces the bound 12603.68, which came from the same kind of model without any quality (`../mpbp_bounds/`).
 
 **Relaxation** (`programs/cls.py`, function `buildc`): the linear mixed-integer model described in `../mpbp_34/README.md`. The proportional mixing is replaced, for the tanks of the first layer only, by one on/off variable per tank and period: the content has quality at least 4.35 or at most 4.35, the outflow of the next period lies on the same side, and the side can only change while the tank is filled. All other tanks have no such condition. Every feasible point, shifted as described there, is feasible here with the same objective value.
 
