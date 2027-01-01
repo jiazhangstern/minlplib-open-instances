@@ -1,6 +1,6 @@
-# mpbp_34: upper bound 5060 (class: solver), best point 4907.8005
+# mpbp_34: upper bound 5060 (class: solver), best point 4949.654376
 
-**Not closed** (relative gap 3.1e-2).
+**Not closed** (relative gap 2.2e-2).
 
 **Relaxation** (`programs/cls.py`, function `buildc`, option `ph`). Linear mixed-integer model:
 - amounts in the tanks and on every transfer, one on/off variable per transfer, no filling and emptying of a tank in the same period, supplies, demands, minimum and maximum transfer size;
@@ -19,4 +19,4 @@ Every feasible point, shifted by this rule, is feasible here with at least its o
 
     QMARGIN=0 MC=0 SEC=50 python programs/check_ph.py 34 "mL" 6 41
 
-Six points with values from 3807.3 to 4907.8: none left out.
+Six points with values from 3807.3 to 4907.8 (the best point known when the proof was made): none left out.

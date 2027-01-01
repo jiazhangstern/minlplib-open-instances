@@ -2,7 +2,11 @@
 
 ## 1 January 2027
 
-**Latest update of the day: 340 of 522 instances closed (before 339).** No earlier proof known to us for the new one.
+Latest update of the day: still 340 of 522 instances closed. Better solution for an instance that stays open:
+
+- `mpbp_34` (maximisation): solution 4949.654376 (before 4907.800543); gap 2.2 % with the bound 5060 (before 3.1 %).
+
+Earlier the same day: **340 of 522 instances closed (before 339).** No earlier proof known to us for the new one.
 
 - `mpbp_21` (maximisation): 12522.939962, upper bound 12524.181 (before 12571), relative gap 9.91e-5 (`proofs/first/mpbp_21/`). Evidence class S (solver). One search tree for every number of transfers, the whole proof done twice with different random seeds; states of both passes and two independent coverage checks included.
 
