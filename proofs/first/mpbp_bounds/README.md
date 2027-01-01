@@ -1,6 +1,6 @@
 # mpbp_05, mpbp_21, mpbp_30: upper bounds and better points (class: solver)
 
-None of the three is closed by this folder; the proof that closes `mpbp_05` is in `../mpbp_05/`.
+None of the three is closed by this folder; the proofs that close `mpbp_05` and `mpbp_30` are in `../mpbp_05/` and `../mpbp_30/`.
 
 | instance | upper bound | best point |
 |---|---|---|
@@ -8,7 +8,7 @@ None of the three is closed by this folder; the proof that closes `mpbp_05` is i
 | mpbp_21 (now 12571, see `../mpbp_21/`) | 12603.70 | 12445.262998 |
 | mpbp_30 | 8348.95 | 8229.903663 |
 
-`mpbp_05` is solved in Ovalle, Bhatia, Laird, Grossmann, Ind. Eng. Chem. Res. 65(7), 2026 (7676.6339 / 7676.1563). For `mpbp_30` the bound 8348.95 is replaced by 8290, see `../mpbp_30/`; the bound published there is 8331.8982. For `mpbp_21` both of our values are better than the published 12692.4159 / 12396.4476.
+`mpbp_05` is solved in Ovalle, Bhatia, Laird, Grossmann, Ind. Eng. Chem. Res. 65(7), 2026 (7676.6339 / 7676.1563). For `mpbp_30` the bound 8348.95 is replaced by 8230.711, see `../mpbp_30/`; the bound published there is 8331.8982. For `mpbp_21` both of our values are better than the published 12692.4159 / 12396.4476.
 
 **Bound.** `programs/mass.py` builds a linear mixed-integer relaxation: amounts in the tanks and on every transfer, one on/off variable per transfer, a tank is never filled and emptied in the same period, supplies must be taken, demand limits, minimum and maximum transfer sizes. Compositions and quality limits are left out. Every feasible point of the instance is therefore feasible here with the same objective value, and the optimum of the relaxation is an upper bound. HiGHS 1.16.1 solves it to optimality.
 
