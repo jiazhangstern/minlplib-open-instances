@@ -1,5 +1,11 @@
 # Changelog
 
+## 2 January 2027
+
+Still 340 of 522 instances closed. Better solution for an instance that stays open:
+
+- `mpbp_34` (maximisation): solution 4963.350052 (before 4960.993950); gap 1.9 % with the bound 5060 (before 2.0 %).
+
 ## 1 January 2027
 
 Latest update of the day: still 340 of 522 instances closed. Better solution for an instance that stays open:
